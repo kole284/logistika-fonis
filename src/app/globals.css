@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-fonis-accent: var(--fonis-accent);
+  --color-fonis-accent-2: var(--fonis-accent-2);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* fonis.rs greys: "gray" sections and the darker nav/card "black". */
+  --color-fonis-gray: #333333;
+  --color-fonis-ink: #252525;
+
+  /* S2S 2026 brand (same values as the S2S site's _variables.scss). */
+  --color-s2s-blue: #2062d4;
+  --color-s2s-blue-dark: #134595;
+  --color-s2s-yellow: #ffd720;
+  --color-s2s-paper: #f5f4f0;
+  --font-display: var(--s2s-font-display);
+  --shadow-hard-sm: 3px 3px 0 0 #000;
+  --shadow-hard: 6px 6px 0 0 #000;
+  --shadow-hard-blue: 7px 7px 0 0 #2062d4;
+  --shadow-hard-yellow: 7px 7px 0 0 #ffd720;
+
+  /* HZS 2026 brand (same values as the hzs-2026 site's _variables.scss). */
+  --color-hzs-light-green: #c4f2b5;
+  --color-hzs-green: #76e671;
+  --color-hzs-dark-green: #1dbb61;
+  --color-hzs-light-purple: #89198e;
+  --color-hzs-purple: #633174;
+  --color-hzs-dark-purple: #3b0d4a;
+  --color-hzs-gray: #6a717c;
+  --color-hzs-dark-gray: #4b4e53;
+  --color-hzs-white: #e3e9f2;
+  --color-hzs-black: #1c160d;
+  --font-pixel: var(--hzs-font-pixel);
+  --shadow-pixel-sm: 3px 3px 0 0 #1c160d;
+  --shadow-pixel: 6px 6px 0 0 #1c160d;
+  --shadow-pixel-green: 6px 6px 0 0 #1dbb61;
+  --shadow-pixel-purple: 6px 6px 0 0 #89198e;
+}
+
+/*
+ * FONIS theme, in the style of fonis.rs: charcoal greys (never pure black),
+ * the logo's orange as the only accent, Roboto, large soft corners, pill
+ * buttons and thin orange "glow" lines. The S2S and HZS routes swap these
+ * tokens for their own brand below.
+ */
+:root {
+  color-scheme: dark;
+
+  --fonis-accent: #f6aa1b;
+  --fonis-accent-2: #ffc75e;
+
+  --background: #2b2b2b;
+  --foreground: #ffffff;
+  --card: #252525;
+  --card-foreground: #ffffff;
+  --popover: #252525;
+  --popover-foreground: #ffffff;
+  --primary: var(--fonis-accent);
+  --primary-foreground: #1a1a1a;
+  --secondary: #333333;
+  --secondary-foreground: #ffffff;
+  --muted: #333333;
+  --muted-foreground: #b4b4b4;
+  --accent: #3a3a3a;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: var(--fonis-accent);
+  --chart-1: #f6aa1b;
+  --chart-2: #ffd58a;
+  --chart-3: #b4b4b4;
+  --chart-4: #f87171;
+  --chart-5: #6b6b6b;
+  --radius: 0.75rem;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--fonis-accent);
+  --sidebar-primary-foreground: #1a1a1a;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--fonis-accent);
+}
+
+/*
+ * Screen height, as on the hzs-2026 and s2s-2026 sites (see "Skaliranje
+ * sekcija" in the hzs-2026 README): use calc(100 * var(--app-dvh)), never
+ * 100vh / 100dvh directly.
+ */
+:root {
+  --app-vh: 1vh;
+  --app-svh: 1vh;
+  --app-dvh: 1vh;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --app-svh: 1svh;
+    --app-dvh: 1dvh;
+  }
+}
+
+/*
+ * One-screen pages (`FonisShell fit`, the home page) on desktop: the same
+ * scaling formula as the hzs-2026 / s2s-2026 sections. The page is laid out
+ * on a 1440 x 1024 design frame fitted into the screen, and every length is
+ * calc(design-width * value / 1440). Instead of writing that on each class,
+ * Tailwind's spacing, type and radius tokens are rescaled here, so inside
+ * the page p-8 is 32 frame px, text-5xl is 48 frame px, and so on. Phones and
+ * tablets keep the normal rem sizes and scroll.
+ */
+@media (width >= 64rem) {
+  .fonis-fit {
+    /* 140.625 = 1440 / 1024 * 100 */
+    --fit-design-width: min(100vw, calc(140.625 * var(--app-dvh)));
+
+    --spacing: calc(var(--fit-design-width) * 4 / 1440);
+    --radius: calc(var(--fit-design-width) * 12 / 1440);
+    --text-xs: calc(var(--fit-design-width) * 12 / 1440);
+    --text-sm: calc(var(--fit-design-width) * 14 / 1440);
+    --text-base: calc(var(--fit-design-width) * 16 / 1440);
+    --text-lg: calc(var(--fit-design-width) * 18 / 1440);
+    --text-xl: calc(var(--fit-design-width) * 20 / 1440);
+    --text-2xl: calc(var(--fit-design-width) * 24 / 1440);
+    --text-3xl: calc(var(--fit-design-width) * 30 / 1440);
+    --text-4xl: calc(var(--fit-design-width) * 36 / 1440);
+    --text-5xl: calc(var(--fit-design-width) * 48 / 1440);
+    --text-6xl: calc(var(--fit-design-width) * 60 / 1440);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/*
+ * S2S 2026 theme, in the style of the S2S site: blue, yellow and black on
+ * white paper, square corners, 2px black outlines and hard offset shadows.
+ * Active only while an S2S route (`.s2s-theme`, see app/s2s/layout.tsx) is
+ * mounted; `:root:has()` lets it reach portalled dialogs, menus and toasts.
+ */
+:root:has(.s2s-theme) {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #2062d4;
+  --primary-foreground: #ffffff;
+  --secondary: #ffd720;
+  --secondary-foreground: #0a0a0a;
+  --muted: #eef1f8;
+  --muted-foreground: #4a5160;
+  --accent: #fff3b0;
+  --accent-foreground: #0a0a0a;
+  --destructive: #d42020;
+  --border: #0a0a0a;
+  --input: #0a0a0a;
+  --ring: #2062d4;
+  --radius: 0rem;
+
+  background-color: #2062d4;
+}
+
+:root:has(.s2s-theme) body {
+  font-family: var(--s2s-font-body), sans-serif;
+  background-color: #2062d4;
+}
+
+.s2s-paper {
+  background-color: var(--color-s2s-paper);
+  background-image: url("/s2s-assets/paper.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Popups share the site's "sticker" look. */
+:root:has(.s2s-theme) :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dialog-content"]
+  ) {
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+  box-shadow: var(--shadow-hard);
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+:root:has(.s2s-theme) [data-slot="sheet-content"] {
+  border-color: #0a0a0a;
+  border-width: 0 2px 0 0;
+}
+
+:root:has(.s2s-theme) [data-slot="dialog-title"] {
+  font-family: var(--s2s-font-display), sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+:root:has(.s2s-theme) [data-sonner-toast] {
+  border: 2px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  box-shadow: var(--shadow-hard-sm) !important;
+  font-family: var(--s2s-font-body), sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s2s-theme *,
+  .s2s-theme *::before,
+  .s2s-theme *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
+/*
+ * HZS 2026 theme, in the style of the hzs-2026 site: dark purple night with
+ * the site's pixel tile, slime green, light "paper" panels, VT323 pixel type,
+ * square corners, thick near-black outlines and hard pixel shadows. Pure
+ * black and white are never used, as on the site. Active only while an HZS
+ * route (`.hzs-theme`, see app/hzs/layout.tsx) is mounted.
+ */
+:root:has(.hzs-theme) {
+  color-scheme: light;
+
+  --background: #e3e9f2;
+  --foreground: #1c160d;
+  --card: #e3e9f2;
+  --card-foreground: #1c160d;
+  --popover: #e3e9f2;
+  --popover-foreground: #1c160d;
+  --primary: #1dbb61;
+  --primary-foreground: #1c160d;
+  --secondary: #76e671;
+  --secondary-foreground: #1c160d;
+  --muted: #d3dbe6;
+  --muted-foreground: #4b4e53;
+  --accent: #c4f2b5;
+  --accent-foreground: #1c160d;
+  --destructive: #c0263d;
+  --border: #1c160d;
+  --input: #1c160d;
+  --ring: #1dbb61;
+  --radius: 0rem;
+
+  background-color: #1c160d;
+}
+
+:root:has(.hzs-theme) body {
+  font-family: var(--hzs-font-body), sans-serif;
+  background-color: #1c160d;
+}
+
+/* The site's background: a 4 x 8 px tile scaled up 6x without smoothing. */
+.hzs-night {
+  background-color: #3b0d4a;
+  background-image: url("/hzs-assets/pozadina.png");
+  background-size: 24px 48px;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+.hzs-night > * {
+  image-rendering: auto;
+}
+
+.hzs-pixelated {
+  image-rendering: pixelated;
+}
+
+/* Stepped "pixel" corners, cut 4px in at each corner. */
+.hzs-notch {
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+
+:root:has(.hzs-theme) :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dialog-content"]
+  ) {
+  border: 3px solid #1c160d;
+  border-radius: 0;
+  box-shadow: var(--shadow-pixel-green);
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+:root:has(.hzs-theme) [data-slot="sheet-content"] {
+  border-color: #1c160d;
+  border-width: 0 3px 0 0;
+}
+
+:root:has(.hzs-theme) [data-slot="dialog-title"] {
+  font-family: var(--hzs-font-pixel), monospace;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #3b0d4a;
+}
+
+:root:has(.hzs-theme) [data-sonner-toast] {
+  border: 3px solid #1c160d !important;
+  border-radius: 0 !important;
+  box-shadow: var(--shadow-pixel-sm) !important;
+  font-family: var(--hzs-font-body), sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hzs-theme *,
+  .hzs-theme *::before,
+  .hzs-theme *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
+}
