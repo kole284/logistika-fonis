@@ -22,3 +22,15 @@ export const fonisGlowLine =
 /** A bento tile on the home page: soft dark glass with a faint outline. */
 export const fonisTile =
   "rounded-4xl border border-white/10 bg-fonis-ink/70 backdrop-blur-sm";
+
+/** Text input / select / textarea on the dark panel. */
+export const fonisField =
+  "w-full rounded-2xl border border-input bg-white/5 px-4 py-2 text-sm text-white outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-fonis-accent focus-visible:ring-3 focus-visible:ring-fonis-accent/30 disabled:opacity-50 [&>option]:bg-fonis-ink";
+
+/** Small rounded select inside a table row. */
+export const fonisSelect =
+  "h-9 cursor-pointer rounded-full border border-input bg-white/5 px-3 text-sm text-white outline-none transition-colors focus-visible:border-fonis-accent focus-visible:ring-3 focus-visible:ring-fonis-accent/30 disabled:cursor-default disabled:opacity-50 [&>option]:bg-fonis-ink";
+
+/** Filter chip; `data-active` marks the chosen one. */
+export const fonisChip =
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs tracking-wide text-muted-foreground transition-colors hover:border-fonis-accent/60 hover:text-white data-[active=true]:border-fonis-accent data-[active=true]:bg-fonis-accent/15 data-[active=true]:text-white";

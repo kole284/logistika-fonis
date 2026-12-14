@@ -13,13 +13,17 @@ export function FonisShell({
   children,
   headerRight,
   fit = false,
+  wide = false,
 }: {
   children: ReactNode;
   headerRight?: ReactNode;
   fit?: boolean;
+  /** Tables: wider than the default 5xl column. */
+  wide?: boolean;
 }) {
   const width = cn(
     "mx-auto w-full max-w-5xl px-4 sm:px-6",
+    wide && "max-w-7xl",
     fit && "lg:max-w-none lg:px-12",
   );
 
@@ -44,7 +48,7 @@ export function FonisShell({
         className={cn(
           width,
           "flex-1",
-          fit ? "py-6 sm:py-8 lg:flex lg:min-h-0 lg:flex-col" : "py-10 sm:py-16",
+          fit ? "py-6 sm:py-8 lg:flex lg:min-h-0 lg:flex-col" : wide ? "py-6 sm:py-10" : "py-10 sm:py-16",
         )}
       >
         {children}

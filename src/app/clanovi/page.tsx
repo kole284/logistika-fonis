@@ -1,0 +1,32 @@
+import { ClanoviTable } from "@/components/clanovi/clanovi-table";
+import { PageError, PanelPage } from "@/components/panel-page";
+import type { Clan } from "@/lib/aktivnosti";
+import { requireAccess } from "@/lib/auth/dal";
+import { canWork } from "@/lib/auth/roles";
+import { fetchClanovi } from "@/lib/data/aktivnosti";
+
+export const metadata = { title: "Članovi | FONIS Logistika" };
+
+export default async function ClanoviPage() {
+  const { access, role } = await requireAccess();
+
+  let clanovi: Clan[] = [];
+  let loadError: string | null = null;
+  try {
+    clanovi = await fetchClanovi();
+  } catch (e) {
+    loadError = e instanceof Error ? e.message : String(e);
+  }
+
+  return (
+    <PanelPage
+      access={access}
+      role={role}
+      current="clanovi"
+      title="Članovi"
+      description="Tim logistike i pomoćna logistika. Mejl povezuje člana sa njegovim FONIS nalogom (filter „Moje“)."
+    >
+      {loadError ? <PageError message={loadError} /> : <ClanoviTable clanovi={clanovi} canEdit={canWork(role)} />}
+    </PanelPage>
+  );
+}
