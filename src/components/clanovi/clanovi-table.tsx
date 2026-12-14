@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 const label = "mb-1.5 block text-xs tracking-widest text-muted-foreground uppercase";
 
-export function ClanoviTable({ clanovi, canEdit }: { clanovi: Clan[]; canEdit: boolean }) {
+export function ClanoviTable({ projekat, clanovi, canEdit }: { projekat: string; clanovi: Clan[]; canEdit: boolean }) {
   const [editing, setEditing] = useState<Clan | null>(null);
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -25,7 +25,7 @@ export function ClanoviTable({ clanovi, canEdit }: { clanovi: Clan[]; canEdit: b
   function remove(c: Clan) {
     if (!window.confirm(`Ukloniti člana ${c.ime}? Skida se i sa aktivnosti na kojima je zadužen.`)) return;
     startTransition(async () => {
-      const result = await deleteClan(c.id);
+      const result = await deleteClan(projekat, c.id);
       if (!result.ok) toast.error(result.error);
       else toast.success(`${c.ime} je uklonjen/a.`);
     });
@@ -95,14 +95,14 @@ export function ClanoviTable({ clanovi, canEdit }: { clanovi: Clan[]; canEdit: b
       ))}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
-          {open && <ClanForm key={editing?.id ?? "novi"} clan={editing} onDone={() => setOpen(false)} />}
+          {open && <ClanForm key={editing?.id ?? "novi"} projekat={projekat} clan={editing} onDone={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>
     </section>
   );
 }
 
-function ClanForm({ clan, onDone }: { clan: Clan | null; onDone: () => void }) {
+function ClanForm({ projekat, clan, onDone }: { projekat: string; clan: Clan | null; onDone: () => void }) {
   const [value, setValue] = useState<ClanInput>({
     ime: clan?.ime ?? "",
     email: clan?.email ?? "",
@@ -116,7 +116,7 @@ function ClanForm({ clan, onDone }: { clan: Clan | null; onDone: () => void }) {
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveClan(clan?.id ?? null, value);
+      const result = await saveClan(projekat, clan?.id ?? null, value);
       if (!result.ok) {
         setError(result.error);
         return;

@@ -1,7 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isProjekat, type ProjekatSlug } from "@/lib/projekti";
 import { LOGIN_PATH } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { accessFrom, canLead, canWork, logistikaAccess, type Access, type LogistikaAccess } from "./roles";
@@ -28,34 +29,60 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data: myAccess, error } = await shared.rpc("my_access");
   if (error) console.error("Greška pri učitavanju prava pristupa", error.code);
 
-  // Until the logistika schema exists this fails, and everyone is a viewer.
+  // Logistika roles in every project at once; on an error everyone is a viewer.
   const logistika = await createClient("logistika");
-  const { data: role } = await logistika.rpc("my_role");
+  const { data: roles, error: rolesError } = await logistika.rpc("my_roles");
+  if (rolesError) console.error("Greška pri učitavanju uloga logistike", rolesError.code);
 
-  return { userId: user.id, email: user.email ?? "", access: accessFrom(myAccess, role) };
+  return { userId: user.id, email: user.email ?? "", access: accessFrom(myAccess, roles) };
 });
 
 /** For pages: signed in and a FONIS member, or off to the login page. */
-export async function requireAccess(): Promise<{
-  userId: string;
-  access: Access;
-  role: LogistikaAccess;
-}> {
+export async function requireAccess(): Promise<{ userId: string; access: Access }> {
   const viewer = await getViewer();
   if (!viewer) redirect(LOGIN_PATH);
   if (!viewer.access) redirect(`${LOGIN_PATH}?error=nema_pristup`);
-  return { userId: viewer.userId, access: viewer.access, role: logistikaAccess(viewer.access) };
+  return { userId: viewer.userId, access: viewer.access };
+}
+
+/** For a project's pages: the project from the URL (404 if unknown) and the role in it. */
+export async function requireProjekat(slug: string): Promise<{
+  userId: string;
+  access: Access;
+  projekat: ProjekatSlug;
+  role: LogistikaAccess;
+}> {
+  if (!isProjekat(slug)) notFound();
+  const { userId, access } = await requireAccess();
+  return { userId, access, projekat: slug, role: logistikaAccess(access, slug) };
 }
 
 /**
  * For server actions, which must check on their own (a page check doesn't
  * cover them). Returns an error message, or null when allowed.
  */
-export async function actionError(need: "work" | "lead"): Promise<string | null> {
+export async function actionError(need: "work" | "lead", projekat: string): Promise<string | null> {
+  if (!isProjekat(projekat)) return "nepoznat projekat";
   const viewer = await getViewer();
   if (!viewer) return "niste prijavljeni";
   if (!viewer.access) return "nalog nema pristup panelu";
-  const role = logistikaAccess(viewer.access);
+  const role = logistikaAccess(viewer.access, projekat);
   const allowed = need === "work" ? canWork(role) : canLead(role);
   return allowed ? null : "nemate dozvolu za ovu radnju";
+}
+
+/** The caller's role in a project, for actions that also check what that role may do. */
+export async function actionRole(projekat: string): Promise<LogistikaAccess | null> {
+  const viewer = await getViewer();
+  if (!viewer?.access || !isProjekat(projekat)) return null;
+  return logistikaAccess(viewer.access, projekat);
+}
+
+/** Shared rooms and keys: anyone who works logistika on some project. */
+export async function actionErrorAnyProject(): Promise<string | null> {
+  const viewer = await getViewer();
+  if (!viewer) return "niste prijavljeni";
+  if (!viewer.access) return "nalog nema pristup panelu";
+  if (viewer.access.platformRole === "super" || Object.keys(viewer.access.uloge).length > 0) return null;
+  return "nemate dozvolu za ovu radnju";
 }

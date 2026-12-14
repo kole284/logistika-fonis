@@ -4,52 +4,48 @@ import { FonisShell } from "@/components/fonis-shell";
 import { fonisTile } from "@/components/fonis-styles";
 import { FonisUserMenu } from "@/components/fonis-user-menu";
 import { requireAccess } from "@/lib/auth/dal";
-import { ROLE_LABELS } from "@/lib/auth/roles";
-import { modules } from "@/lib/modules";
+import { logistikaAccess, ROLE_LABELS } from "@/lib/auth/roles";
+import { PROJEKTI } from "@/lib/projekti";
 import { cn } from "@/lib/utils";
 
-/** Home: the panel's modules as tiles; ones not built yet are marked "uskoro". */
+/** Home: one card per project, like the HR panel; each opens that project's logistika. */
 export default async function Home() {
-  const { access, role } = await requireAccess();
+  const { access } = await requireAccess();
+  const roles = Object.values(access.uloge);
+  const mainRole =
+    access.platformRole === "super"
+      ? ROLE_LABELS.super
+      : ROLE_LABELS[roles.includes("lead") ? "lead" : roles.includes("member") ? "member" : "viewer"];
 
   return (
-    <FonisShell headerRight={<FonisUserMenu email={access.email} roleLabel={ROLE_LABELS[role]} />}>
+    <FonisShell headerRight={<FonisUserMenu email={access.email} roleLabel={mainRole} />}>
       <div className="mb-8 space-y-2">
-        <p className="text-sm tracking-widest text-fonis-accent uppercase">FON Hakaton</p>
+        <p className="text-sm tracking-widest text-fonis-accent uppercase">FONIS</p>
         <h1 className="text-3xl font-medium tracking-wider uppercase">Logistika</h1>
+        <p className="text-sm text-muted-foreground">Izaberi projekat.</p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {modules.map(({ slug, name, description, icon: Icon, ready }) => {
-          const body = (
-            <>
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-fonis-accent/15 text-fonis-accent">
-                  <Icon className="size-5" />
-                </span>
-                <h2 className="text-lg font-medium tracking-wide">{name}</h2>
-                {ready ? (
-                  <ArrowRightIcon className="ml-auto size-4 text-fonis-accent transition-transform group-hover:translate-x-0.5" />
-                ) : (
-                  <span className="ml-auto rounded-full border border-white/15 px-2 py-0.5 text-xs text-muted-foreground">
-                    uskoro
-                  </span>
-                )}
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-            </>
-          );
+        {PROJEKTI.map(({ slug, naziv, opis }, i) => {
+          const role = logistikaAccess(access, slug);
           return (
             <li key={slug}>
-              {ready ? (
-                <Link
-                  href={`/${slug}`}
-                  className={cn(fonisTile, "group flex h-full flex-col gap-3 p-5 transition-colors hover:border-fonis-accent/50")}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <div className={cn(fonisTile, "flex h-full flex-col gap-3 p-5 opacity-70")}>{body}</div>
-              )}
+              <Link
+                href={`/${slug}`}
+                className={cn(
+                  fonisTile,
+                  "group flex h-full flex-col gap-3 p-6 transition-colors hover:border-fonis-accent/50",
+                  i === 0 && "border-fonis-accent/40",
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <h2 className="text-xl font-medium tracking-wider uppercase">{naziv}</h2>
+                  <ArrowRightIcon className="ml-auto size-5 text-fonis-accent transition-transform group-hover:translate-x-0.5" />
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">{opis}</p>
+                <p className={cn("mt-auto text-sm", role === "viewer" ? "text-muted-foreground" : "text-fonis-accent")}>
+                  {ROLE_LABELS[role]}
+                </p>
+              </Link>
             </li>
           );
         })}

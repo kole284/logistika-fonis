@@ -1,21 +1,21 @@
 import { PageError, PanelPage } from "@/components/panel-page";
 import { SaleBoard } from "@/components/sale/sale-board";
 import type { Clan } from "@/lib/aktivnosti";
-import { requireAccess } from "@/lib/auth/dal";
+import { requireProjekat } from "@/lib/auth/dal";
 import { fetchClanovi } from "@/lib/data/aktivnosti";
 import { fetchSale } from "@/lib/data/sale";
 import type { Sala } from "@/lib/sale";
 
 export const metadata = { title: "Sale i ključevi | FONIS Logistika" };
 
-export default async function SalePage() {
-  const { access, role } = await requireAccess();
+export default async function SalePage({ params }: PageProps<"/[projekat]/sale">) {
+  const { access, projekat, role } = await requireProjekat((await params).projekat);
 
   let sale: Sala[] = [];
   let clanovi: Clan[] = [];
   let loadError: string | null = null;
   try {
-    [sale, clanovi] = await Promise.all([fetchSale(), fetchClanovi()]);
+    [sale, clanovi] = await Promise.all([fetchSale(projekat), fetchClanovi(projekat)]);
   } catch (e) {
     loadError = e instanceof Error ? e.message : String(e);
   }
@@ -23,12 +23,13 @@ export default async function SalePage() {
   return (
     <PanelPage
       access={access}
+      projekat={projekat}
       role={role}
       current="sale"
       title="Sale i ključevi"
       description="Klikni salu na mapi da vidiš namenu, period i ko drži ključ."
     >
-      {loadError ? <PageError message={loadError} /> : <SaleBoard sale={sale} clanovi={clanovi} role={role} />}
+      {loadError ? <PageError message={loadError} /> : <SaleBoard projekat={projekat} sale={sale} clanovi={clanovi} role={role} />}
     </PanelPage>
   );
 }

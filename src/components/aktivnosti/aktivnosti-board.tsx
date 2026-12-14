@@ -38,12 +38,14 @@ function formatRok(rok: string | null): string {
 
 /** Activities table with filters, inline status and the add/edit dialog. */
 export function AktivnostiBoard({
+  projekat,
   aktivnosti,
   clanovi,
   role,
   myClanId,
   today,
 }: {
+  projekat: string;
   aktivnosti: Aktivnost[];
   clanovi: Clan[];
   role: LogistikaAccess;
@@ -76,7 +78,7 @@ export function AktivnostiBoard({
 
   function changeStatus(a: Aktivnost, status: Status) {
     startTransition(async () => {
-      const result = await setStatus(a.id, status);
+      const result = await setStatus(projekat, a.id, status);
       if (!result.ok) toast.error(result.error);
       else toast.success(`${a.naziv}: ${STATUS_LABELS[status]}`);
     });
@@ -184,6 +186,7 @@ export function AktivnostiBoard({
       )}
 
       <AktivnostDialog
+        projekat={projekat}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         aktivnost={editing}

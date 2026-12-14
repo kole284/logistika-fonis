@@ -9,24 +9,29 @@ import {
   type AktivnostInput,
   type Status,
 } from "@/lib/aktivnosti";
-import { actionError, getViewer } from "@/lib/auth/dal";
-import { logistikaAccess, type LogistikaAccess } from "@/lib/auth/roles";
+import { actionError, actionRole } from "@/lib/auth/dal";
+import type { LogistikaAccess } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
-const PATH = "/aktivnosti";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The caller's logistika role, or an error when they may not work here. */
-async function workerRole(): Promise<{ role: LogistikaAccess } | { error: string }> {
-  const denied = await actionError("work");
+async function workerRole(projekat: string): Promise<{ role: LogistikaAccess } | { error: string }> {
+  const denied = await actionError("work", projekat);
   if (denied) return { error: denied };
-  const viewer = await getViewer();
-  return { role: logistikaAccess(viewer!.access!) };
+  return { role: (await actionRole(projekat))! };
 }
 
-async function currentStatus(id: string): Promise<Status | null> {
+const revalidate = (projekat: string) => revalidatePath(`/${projekat}/aktivnosti`);
+
+async function currentStatus(projekat: string, id: string): Promise<Status | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("aktivnost").select("status").eq("id", id).maybeSingle();
+  const { data } = await supabase
+    .from("aktivnost")
+    .select("status")
+    .eq("id", id)
+    .eq("projekat", projekat)
+    .maybeSingle();
   return data && isStatus(data.status) ? data.status : null;
 }
 
@@ -42,8 +47,8 @@ async function setZaduzeni(id: string, zaduzeni: string[]): Promise<string | nul
   return added.error?.message ?? null;
 }
 
-export async function createAktivnost(input: AktivnostInput): Promise<ActionResult> {
-  const who = await workerRole();
+export async function createAktivnost(projekat: string, input: AktivnostInput): Promise<ActionResult> {
+  const who = await workerRole(projekat);
   if ("error" in who) return { ok: false, error: `Greška pri čuvanju: ${who.error}` };
 
   const valid = validateAktivnost(input);
@@ -54,66 +59,66 @@ export async function createAktivnost(input: AktivnostInput): Promise<ActionResu
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("aktivnost").insert(row).select("id").single();
+  const { data, error } = await supabase.from("aktivnost").insert({ ...row, projekat }).select("id").single();
   if (error) return { ok: false, error: `Greška pri čuvanju: ${error.message}` };
 
   const zError = await setZaduzeni(data.id, zaduzeni);
-  revalidatePath(PATH);
+  revalidate(projekat);
   if (zError) return { ok: false, error: `Aktivnost je sačuvana, ali ne i zaduženi: ${zError}` };
   return { ok: true };
 }
 
-export async function updateAktivnost(id: string, input: AktivnostInput): Promise<ActionResult> {
+export async function updateAktivnost(projekat: string, id: string, input: AktivnostInput): Promise<ActionResult> {
   if (!UUID.test(id)) return { ok: false, error: "Neispravna aktivnost" };
-  const who = await workerRole();
+  const who = await workerRole(projekat);
   if ("error" in who) return { ok: false, error: `Greška pri čuvanju: ${who.error}` };
 
   const valid = validateAktivnost(input);
   if (!valid.ok) return { ok: false, error: valid.error };
   const { zaduzeni, ...row } = valid.value;
 
-  const from = await currentStatus(id);
+  const from = await currentStatus(projekat, id);
   if (!from) return { ok: false, error: "Aktivnost ne postoji" };
   if (!canSetStatus(who.role, from, row.status)) {
     return { ok: false, error: "Samo koordinator može da odobri aktivnost ili da vrati odobrenu" };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("aktivnost").update(row).eq("id", id);
+  const { error } = await supabase.from("aktivnost").update(row).eq("id", id).eq("projekat", projekat);
   if (error) return { ok: false, error: `Greška pri čuvanju: ${error.message}` };
 
   const zError = await setZaduzeni(id, zaduzeni);
-  revalidatePath(PATH);
+  revalidate(projekat);
   if (zError) return { ok: false, error: `Izmene su sačuvane, ali ne i zaduženi: ${zError}` };
   return { ok: true };
 }
 
-export async function setStatus(id: string, status: Status): Promise<ActionResult> {
+export async function setStatus(projekat: string, id: string, status: Status): Promise<ActionResult> {
   if (!UUID.test(id) || !isStatus(status)) return { ok: false, error: "Neispravni podaci" };
-  const who = await workerRole();
+  const who = await workerRole(projekat);
   if ("error" in who) return { ok: false, error: `Greška pri čuvanju: ${who.error}` };
 
-  const from = await currentStatus(id);
+  const from = await currentStatus(projekat, id);
   if (!from) return { ok: false, error: "Aktivnost ne postoji" };
   if (!canSetStatus(who.role, from, status)) {
     return { ok: false, error: "Samo koordinator može da odobri aktivnost ili da vrati odobrenu" };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("aktivnost").update({ status }).eq("id", id);
+  const { error } = await supabase.from("aktivnost").update({ status }).eq("id", id).eq("projekat", projekat);
   if (error) return { ok: false, error: `Greška pri čuvanju: ${error.message}` };
-  revalidatePath(PATH);
+  revalidate(projekat);
   return { ok: true };
 }
 
-export async function deleteAktivnost(id: string): Promise<ActionResult> {
+export async function deleteAktivnost(projekat: string, id: string): Promise<ActionResult> {
   if (!UUID.test(id)) return { ok: false, error: "Neispravna aktivnost" };
-  const who = await workerRole();
+  const who = await workerRole(projekat);
   if ("error" in who) return { ok: false, error: `Greška pri brisanju: ${who.error}` };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("aktivnost").delete().eq("id", id);
+  const { error } = await supabase.from("aktivnost").delete().eq("id", id).eq("projekat", projekat);
   if (error) return { ok: false, error: `Greška pri brisanju: ${error.message}` };
-  revalidatePath(PATH);
+  revalidate(projekat);
   return { ok: true };
 }

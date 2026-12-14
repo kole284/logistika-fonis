@@ -24,6 +24,7 @@ const sala = (over: Partial<Sala>): Sala => ({
   napomena: null,
   mapa: null,
   kljucKod: null,
+  kljucIme: null,
   ...over,
 });
 

@@ -14,9 +14,15 @@ trap 'psql $CONN -q -d postgres -c "drop database if exists $DB" >/dev/null' EXI
 psql $CONN -q -d "$DB" -v ON_ERROR_STOP=1 -f "$DIR/supabase-stub.sql" >/dev/null
 before="$(pg_dump $CONN -d "$DB" --schema=public --schema=auth | grep -v -E "^\\\\(un)?restrict ")"
 
+# Svaka migracija, pa odmah njen test (tests/db/NNN_test.sql), kako bi test
+# video bazu baš posle te migracije.
 for f in "$ROOT"/docs/migrations/*.sql; do
   psql $CONN -q -d "$DB" -v ON_ERROR_STOP=1 -f "$f" >/dev/null
   echo "migracija OK: $(basename "$f")"
+  t="$DIR/$(basename "$f" | cut -d_ -f1)_test.sql"
+  if [ -f "$t" ]; then
+    psql $CONN -q -d "$DB" -v ON_ERROR_STOP=1 -o /dev/null -f "$t" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+  fi
 done
 
 after="$(pg_dump $CONN -d "$DB" --schema=public --schema=auth | grep -v -E "^\\\\(un)?restrict ")"
@@ -27,6 +33,3 @@ if [ "$before" != "$after" ]; then
 fi
 echo "public i auth šema: nepromenjene"
 
-for t in "$DIR"/0*_test.sql; do
-  psql $CONN -q -d "$DB" -v ON_ERROR_STOP=1 -o /dev/null -f "$t" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
-done

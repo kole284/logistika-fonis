@@ -1,6 +1,8 @@
 # FONIS Logistika panel
 
-Panel za logistiku FON Hakatona: aktivnosti i rokovi, agenda, sale, zalihe, masterplan, smene, pomoćna logistika, oprema i paketi.
+Panel za logistiku FONIS projekata (FON Hakaton, HZS, S2S): aktivnosti i rokovi, agenda, sale, zalihe, masterplan, smene, pomoćna logistika, oprema i paketi.
+
+Kao u HR panelu, početna strana nudi projekte, a svaki ima svoj deo (`/fon-hakaton`, `/hzs`, `/s2s`). Tim, uloge, aktivnosti, agenda i zalihe su po projektu. Sale sa mapom FON-a i ključevi su zajednički; namena, period i napomena sale su po projektu.
 
 Stack i auth su preuzeti iz HR panela (`strahinjasokolovic1/hr-app`): Next.js 16, Tailwind 4 + shadcn, Supabase (isti FONIS projekat), Google prijava za `@fonis.rs`. Hosting je na Vercel-u.
 
@@ -17,12 +19,12 @@ npm run dev
 ## Baza: postojeći podaci se ne diraju
 
 - Iz `public` šeme panel samo čita (`auth.getUser`, `public.my_access()`, `public.is_member()`).
-- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije prave i menjaju samo objekte u toj šemi. Nema `UPDATE`, `DELETE`, `DROP`, `TRUNCATE` ni `CREATE OR REPLACE`, a nema ni stranih ključeva prema `public`.
+- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije prave i menjaju samo objekte u toj šemi. Nema `UPDATE`, `DELETE`, `TRUNCATE` ni `CREATE OR REPLACE`, a nema ni stranih ključeva prema `public`. `DROP` je dozvoljen samo za naše funkcije, indekse, okidače, politike i kolone/ograničenja naših tabela, nikad za tabelu ili šemu.
 - `npm test` (`src/lib/migrations.test.ts`) pada ako neka migracija cilja nešto van `public-logistika`.
 - `tests/db/run.sh "<psql konekcija>"` pušta migracije na privremenu lokalnu Postgres bazu sa imitacijom Supabase-a, proverava RLS i pravila i potvrđuje da su `public` i `auth` šema posle migracija identične kao pre.
 - Migracije se pokreću tek posle pregleda. Šema `public-logistika` se **dodaje** u Exposed schemas (Data API), a postojeće šeme ostaju na listi.
 - Dok šema ne postoji, svi prijavljeni su `viewer`.
-- Posle prve migracije prvog koordinatora logistike (`lead`) dodaje super admin platforme. Posle toga koordinator sam dodaje članove.
+- Koordinatora (`lead`) projekta dodaje super admin platforme (`insert into "public-logistika".uloga (email, role, projekat)`). Posle toga koordinator sam dodaje članove svog projekta.
 
 ## Primenjene migracije (Supabase projekat S2S)
 

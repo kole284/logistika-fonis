@@ -27,6 +27,7 @@ function toInput(s: AgendaStavka | null, datum: string): StavkaInput {
 
 /** Add or edit an agenda item; rooms are picked on the map. */
 export function StavkaDialog({
+  projekat,
   open,
   onOpenChange,
   stavka,
@@ -34,6 +35,7 @@ export function StavkaDialog({
   sale,
   defaultDatum,
 }: {
+  projekat: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   stavka: AgendaStavka | null;
@@ -47,6 +49,7 @@ export function StavkaDialog({
         {open && (
           <StavkaForm
             key={stavka?.id ?? "nova"}
+            projekat={projekat}
             stavka={stavka}
             stavke={stavke}
             sale={sale}
@@ -60,12 +63,14 @@ export function StavkaDialog({
 }
 
 function StavkaForm({
+  projekat,
   stavka,
   stavke,
   sale,
   defaultDatum,
   onDone,
 }: {
+  projekat: string;
   stavka: AgendaStavka | null;
   stavke: AgendaStavka[];
   sale: Sala[];
@@ -110,7 +115,7 @@ function StavkaForm({
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveStavka(stavka?.id ?? null, value);
+      const result = await saveStavka(projekat, stavka?.id ?? null, value);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -123,7 +128,7 @@ function StavkaForm({
   function remove() {
     if (!stavka || !window.confirm(`Obrisati „${stavka.naziv}“ iz agende?`)) return;
     startTransition(async () => {
-      const result = await deleteStavka(stavka.id);
+      const result = await deleteStavka(projekat, stavka.id);
       if (!result.ok) {
         setError(result.error);
         return;

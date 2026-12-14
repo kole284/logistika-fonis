@@ -39,12 +39,14 @@ function toInput(a: Aktivnost): AktivnostInput {
 
 /** Add or edit one activity. `aktivnost` null: a new one. */
 export function AktivnostDialog({
+  projekat,
   open,
   onOpenChange,
   aktivnost,
   clanovi,
   role,
 }: {
+  projekat: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   aktivnost: Aktivnost | null;
@@ -58,6 +60,7 @@ export function AktivnostDialog({
         {open && (
           <AktivnostForm
             key={aktivnost?.id ?? "nova"}
+            projekat={projekat}
             aktivnost={aktivnost}
             clanovi={clanovi}
             role={role}
@@ -70,11 +73,13 @@ export function AktivnostDialog({
 }
 
 function AktivnostForm({
+  projekat,
   aktivnost,
   clanovi,
   role,
   onDone,
 }: {
+  projekat: string;
   aktivnost: Aktivnost | null;
   clanovi: Clan[];
   role: LogistikaAccess;
@@ -92,7 +97,7 @@ function AktivnostForm({
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = aktivnost ? await updateAktivnost(aktivnost.id, value) : await createAktivnost(value);
+      const result = aktivnost ? await updateAktivnost(projekat, aktivnost.id, value) : await createAktivnost(projekat, value);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -105,7 +110,7 @@ function AktivnostForm({
   function remove() {
     if (!aktivnost || !window.confirm(`Obrisati aktivnost „${aktivnost.naziv}“?`)) return;
     startTransition(async () => {
-      const result = await deleteAktivnost(aktivnost.id);
+      const result = await deleteAktivnost(projekat, aktivnost.id);
       if (!result.ok) {
         setError(result.error);
         return;

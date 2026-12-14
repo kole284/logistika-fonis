@@ -15,12 +15,13 @@ interface AktivnostRow {
   aktivnost_zaduzeni: { clan_id: string }[];
 }
 
-/** Every activity with who is assigned. RLS: any FONIS member reads. */
-export async function fetchAktivnosti(): Promise<Aktivnost[]> {
+/** The project's activities with who is assigned. RLS: any FONIS member reads. */
+export async function fetchAktivnosti(projekat: string): Promise<Aktivnost[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("aktivnost")
     .select("id, naziv, opis, rok, status, ceo_tim, saradnja, napomena, aktivnost_zaduzeni(clan_id)")
+    .eq("projekat", projekat)
     .order("rok", { ascending: true, nullsFirst: false });
   if (error) throw new Error(`Greška pri učitavanju aktivnosti: ${error.message}`);
 
@@ -37,12 +38,13 @@ export async function fetchAktivnosti(): Promise<Aktivnost[]> {
   }));
 }
 
-/** The logistika team, alphabetically. */
-export async function fetchClanovi(): Promise<Clan[]> {
+/** The project's logistika team, alphabetically. */
+export async function fetchClanovi(projekat: string): Promise<Clan[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clan")
     .select("id, ime, email, telefon, pomocna")
+    .eq("projekat", projekat)
     .order("ime", { ascending: true });
   if (error) throw new Error(`Greška pri učitavanju članova: ${error.message}`);
   return data as Clan[];

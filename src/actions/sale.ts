@@ -9,9 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Rooms are shared, so every project's pages change.
 function revalidate() {
-  revalidatePath("/sale");
-  revalidatePath("/agenda");
+  revalidatePath("/", "layout");
 }
 
 function readable(message: string): string {
@@ -19,35 +19,50 @@ function readable(message: string): string {
   return message;
 }
 
-async function guard(verb: string): Promise<string | null> {
-  const denied = await actionError("work");
+async function guard(projekat: string, verb: string): Promise<string | null> {
+  const denied = await actionError("work", projekat);
   return denied ? `Greška pri ${verb}: ${denied}` : null;
 }
 
-/** Add or edit a room. Returns the room's id, so the UI can go on to draw it. */
+/**
+ * Add or edit a room. The room itself (name, floor, capacity) is shared;
+ * namena, period and napomena are saved for this project only. Returns the
+ * room's id, so the UI can go on to draw it.
+ */
 export async function saveSala(
+  projekat: string,
   id: string | null,
   input: SalaInput,
 ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (id !== null && !UUID.test(id)) return { ok: false, error: "Neispravna sala" };
-  const denied = await guard("čuvanju");
+  const denied = await guard(projekat, "čuvanju");
   if (denied) return { ok: false, error: denied };
   const valid = validateSala(input);
   if (!valid.ok) return valid;
+  const { namena, koristi_se_od, koristi_se_do, napomena, ...sala } = valid.value;
 
   const supabase = await createClient();
   const result = id
-    ? await supabase.from("sala").update(valid.value).eq("id", id).select("id").single()
-    : await supabase.from("sala").insert(valid.value).select("id").single();
+    ? await supabase.from("sala").update(sala).eq("id", id).select("id").single()
+    : await supabase.from("sala").insert(sala).select("id").single();
   if (result.error) return { ok: false, error: `Greška pri čuvanju: ${readable(result.error.message)}` };
+  const salaId: string = result.data.id;
+
+  const usage = { namena, koristi_se_od, koristi_se_do, napomena };
+  const { error } = Object.values(usage).every((v) => v === null)
+    ? await supabase.from("sala_projekat").delete().eq("sala_id", salaId).eq("projekat", projekat)
+    : await supabase
+        .from("sala_projekat")
+        .upsert({ sala_id: salaId, projekat, ...usage }, { onConflict: "sala_id,projekat" });
   revalidate();
-  return { ok: true, id: result.data.id };
+  if (error) return { ok: false, error: `Sala je sačuvana, ali ne i namena i period: ${error.message}` };
+  return { ok: true, id: salaId };
 }
 
 /** Where the room is drawn on its floor; null removes it from the map. */
-export async function setMapa(id: string, rect: Rect | null): Promise<ActionResult> {
+export async function setMapa(projekat: string, id: string, rect: Rect | null): Promise<ActionResult> {
   if (!UUID.test(id) || (rect !== null && !isRect(rect))) return { ok: false, error: "Neispravni podaci" };
-  const denied = await guard("čuvanju");
+  const denied = await guard(projekat, "čuvanju");
   if (denied) return { ok: false, error: denied };
 
   const supabase = await createClient();
@@ -65,9 +80,9 @@ export async function setMapa(id: string, rect: Rect | null): Promise<ActionResu
 }
 
 /** Who holds the room's key; null: back at the porter's desk. */
-export async function setKljuc(salaId: string, clanId: string | null): Promise<ActionResult> {
+export async function setKljuc(projekat: string, salaId: string, clanId: string | null): Promise<ActionResult> {
   if (!UUID.test(salaId) || (clanId !== null && !UUID.test(clanId))) return { ok: false, error: "Neispravni podaci" };
-  const denied = await guard("čuvanju");
+  const denied = await guard(projekat, "čuvanju");
   if (denied) return { ok: false, error: denied };
 
   const supabase = await createClient();
@@ -81,9 +96,9 @@ export async function setKljuc(salaId: string, clanId: string | null): Promise<A
   return { ok: true };
 }
 
-export async function deleteSala(id: string): Promise<ActionResult> {
+export async function deleteSala(projekat: string, id: string): Promise<ActionResult> {
   if (!UUID.test(id)) return { ok: false, error: "Neispravna sala" };
-  const denied = await guard("brisanju");
+  const denied = await guard(projekat, "brisanju");
   if (denied) return { ok: false, error: denied };
   const supabase = await createClient();
   const { error } = await supabase.from("sala").delete().eq("id", id);
@@ -102,9 +117,9 @@ async function setStavkaSale(id: string, sale: string[]): Promise<string | null>
   return added.error?.message ?? null;
 }
 
-export async function saveStavka(id: string | null, input: StavkaInput): Promise<ActionResult> {
+export async function saveStavka(projekat: string, id: string | null, input: StavkaInput): Promise<ActionResult> {
   if (id !== null && !UUID.test(id)) return { ok: false, error: "Neispravna stavka" };
-  const denied = await guard("čuvanju");
+  const denied = await guard(projekat, "čuvanju");
   if (denied) return { ok: false, error: denied };
   const valid = validateStavka(input);
   if (!valid.ok) return valid;
@@ -112,8 +127,8 @@ export async function saveStavka(id: string | null, input: StavkaInput): Promise
 
   const supabase = await createClient();
   const result = id
-    ? await supabase.from("agenda_stavka").update(row).eq("id", id).select("id").single()
-    : await supabase.from("agenda_stavka").insert(row).select("id").single();
+    ? await supabase.from("agenda_stavka").update(row).eq("id", id).eq("projekat", projekat).select("id").single()
+    : await supabase.from("agenda_stavka").insert({ ...row, projekat }).select("id").single();
   if (result.error) return { ok: false, error: `Greška pri čuvanju: ${result.error.message}` };
 
   const salaError = await setStavkaSale(result.data.id, sale);
@@ -122,12 +137,12 @@ export async function saveStavka(id: string | null, input: StavkaInput): Promise
   return { ok: true };
 }
 
-export async function deleteStavka(id: string): Promise<ActionResult> {
+export async function deleteStavka(projekat: string, id: string): Promise<ActionResult> {
   if (!UUID.test(id)) return { ok: false, error: "Neispravna stavka" };
-  const denied = await guard("brisanju");
+  const denied = await guard(projekat, "brisanju");
   if (denied) return { ok: false, error: denied };
   const supabase = await createClient();
-  const { error } = await supabase.from("agenda_stavka").delete().eq("id", id);
+  const { error } = await supabase.from("agenda_stavka").delete().eq("id", id).eq("projekat", projekat);
   if (error) return { ok: false, error: `Greška pri brisanju: ${error.message}` };
   revalidate();
   return { ok: true };

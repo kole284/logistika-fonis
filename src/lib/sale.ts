@@ -24,6 +24,10 @@ export interface Rect {
   h: number;
 }
 
+/**
+ * A room at FON. The room and its place on the map are shared by all
+ * projects; namena, period and napomena belong to the project being viewed.
+ */
 export interface Sala {
   id: string;
   naziv: string;
@@ -36,8 +40,10 @@ export interface Sala {
   koristiSeDo: string | null;
   napomena: string | null;
   mapa: Rect | null;
-  /** Member holding the key, null: at the porter's desk. */
+  /** Member holding the key, null: at the porter's desk. Keys are shared by all projects. */
   kljucKod: string | null;
+  /** Their name, also when they are on another project's team. */
+  kljucIme: string | null;
 }
 
 /** A rectangle from two grid cells (any corner order), clamped to the grid. */

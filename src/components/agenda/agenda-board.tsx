@@ -39,7 +39,17 @@ function useNow(): Date | null {
 }
 
 /** Agenda by day, with room clashes and a "now / next" strip. */
-export function AgendaBoard({ stavke, sale, role }: { stavke: AgendaStavka[]; sale: Sala[]; role: LogistikaAccess }) {
+export function AgendaBoard({
+  projekat,
+  stavke,
+  sale,
+  role,
+}: {
+  projekat: string;
+  stavke: AgendaStavka[];
+  sale: Sala[];
+  role: LogistikaAccess;
+}) {
   const work = canWork(role);
   const now = useNow();
   const [dialog, setDialog] = useState<{ open: boolean; stavka: AgendaStavka | null }>({ open: false, stavka: null });
@@ -163,6 +173,7 @@ export function AgendaBoard({ stavke, sale, role }: { stavke: AgendaStavka[]; sa
       ))}
 
       <StavkaDialog
+        projekat={projekat}
         open={dialog.open}
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
         stavka={dialog.stavka}

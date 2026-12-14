@@ -25,7 +25,17 @@ function period(s: Sala): string | null {
 }
 
 /** Rooms on the FON map: draw them, pick one to see who has the key. */
-export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan[]; role: LogistikaAccess }) {
+export function SaleBoard({
+  projekat,
+  sale,
+  clanovi,
+  role,
+}: {
+  projekat: string;
+  sale: Sala[];
+  clanovi: Clan[];
+  role: LogistikaAccess;
+}) {
   const work = canWork(role);
   const [floor, setFloor] = useState<Floor>(() => {
     const first = sale.find((s) => s.mapa) ?? sale[0];
@@ -65,7 +75,7 @@ export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan
     }
     const sala = drawing;
     startTransition(async () => {
-      const result = await setMapa(sala.id, rect);
+      const result = await setMapa(projekat, sala.id, rect);
       if (!result.ok) {
         toast.error(result.error);
         return;
@@ -77,7 +87,7 @@ export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan
 
   function removeFromMap(s: Sala) {
     startTransition(async () => {
-      const result = await setMapa(s.id, null);
+      const result = await setMapa(projekat, s.id, null);
       if (result.ok) toast.success(`Sala „${s.naziv}“ je skinuta sa mape.`);
       else toast.error(result.error);
     });
@@ -85,7 +95,7 @@ export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan
 
   function changeKljuc(s: Sala, clanId: string) {
     startTransition(async () => {
-      const result = await setKljuc(s.id, clanId || null);
+      const result = await setKljuc(projekat, s.id, clanId || null);
       if (result.ok) toast.success(clanId ? `Ključ od „${s.naziv}“ je kod: ${names.get(clanId)}.` : "Ključ je vraćen na portirnicu.");
       else toast.error(result.error);
     });
@@ -176,6 +186,9 @@ export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan
                   className={cn(fonisSelect, "w-full")}
                 >
                   <option value="">Portirnica</option>
+                  {selected.kljucKod && !names.has(selected.kljucKod) && (
+                    <option value={selected.kljucKod}>{selected.kljucIme ?? "?"} (drugi projekat)</option>
+                  )}
                   {clanovi.map((c) => (
                     <option key={c.id} value={c.id}>{c.ime}</option>
                   ))}
@@ -229,6 +242,7 @@ export function SaleBoard({ sale, clanovi, role }: { sale: Sala[]; clanovi: Clan
       </div>
 
       <SalaDialog
+        projekat={projekat}
         open={dialog.open}
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
         sala={dialog.sala}
@@ -268,7 +282,7 @@ function SalaList({
               <span className="block truncate text-sm text-white">{s.naziv}</span>
               <span className="block truncate text-xs text-muted-foreground">
                 {s.mapa ? "" : `${ZGRADA_LABELS[s.zgrada]} · ${spratLabel(s.sprat)} · `}
-                {s.kljucKod ? `ključ: ${names.get(s.kljucKod) ?? "?"}` : "ključ: portirnica"}
+                {s.kljucKod ? `ključ: ${s.kljucIme ?? names.get(s.kljucKod) ?? "?"}` : "ključ: portirnica"}
               </span>
             </button>
             {action && (

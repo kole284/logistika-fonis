@@ -32,12 +32,14 @@ function toInput(s: Sala | null, floor: { zgrada: Zgrada; sprat: number }): Sala
 
 /** Add or edit a room. `onSaved` gets the id, so a new room can go straight to drawing. */
 export function SalaDialog({
+  projekat,
   open,
   onOpenChange,
   sala,
   floor,
   onSaved,
 }: {
+  projekat: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sala: Sala | null;
@@ -50,6 +52,7 @@ export function SalaDialog({
         {open && (
           <SalaForm
             key={sala?.id ?? "nova"}
+            projekat={projekat}
             sala={sala}
             floor={floor}
             onSaved={(id, isNew) => {
@@ -65,11 +68,13 @@ export function SalaDialog({
 }
 
 function SalaForm({
+  projekat,
   sala,
   floor,
   onSaved,
   onDeleted,
 }: {
+  projekat: string;
   sala: Sala | null;
   floor: { zgrada: Zgrada; sprat: number };
   onSaved: (id: string, isNew: boolean) => void;
@@ -85,7 +90,7 @@ function SalaForm({
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveSala(sala?.id ?? null, value);
+      const result = await saveSala(projekat, sala?.id ?? null, value);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -96,9 +101,9 @@ function SalaForm({
   }
 
   function remove() {
-    if (!sala || !window.confirm(`Obrisati salu „${sala.naziv}“? Skida se i sa svih stavki agende.`)) return;
+    if (!sala || !window.confirm(`Obrisati salu „${sala.naziv}“? Sala je zajednička: nestaje iz svih projekata i sa svih stavki agende.`)) return;
     startTransition(async () => {
-      const result = await deleteSala(sala.id);
+      const result = await deleteSala(projekat, sala.id);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -112,7 +117,9 @@ function SalaForm({
     <form onSubmit={submit} className="space-y-5">
       <DialogHeader>
         <DialogTitle className="text-lg tracking-wide">{sala ? "Izmena sale" : "Nova sala"}</DialogTitle>
-        <DialogDescription>Posle čuvanja salu ucrtavaš prevlačenjem po mapi sprata.</DialogDescription>
+        <DialogDescription>
+          Naziv, sprat i kapacitet su zajednički za sve projekte. Namena, period i napomena važe samo za ovaj projekat.
+        </DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
