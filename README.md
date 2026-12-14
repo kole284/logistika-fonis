@@ -36,3 +36,4 @@ npm run dev
 | `002_odobrava_koordinator.sql` | 14.12.2026. | trigger na `aktivnost`: odobrava samo koordinator; provereno simulacijom (rollback) |
 | `003_mapa_sala.sql` | 14.12.2026. | kolone zgrada, sprat, kapacitet i mapa_* na `sala`; provereno simulacijom (rollback): lead upisuje, mapa van mreže i pola mape odbijeni, viewer blokiran |
 | `004_projekti.sql` | 14.12.2026. | projekti fon-hakaton, hzs, s2s; uloge Nikole i Matije prešle u fon-hakaton; 53 politike; provereno simulacijom (rollback): lead radi na svom projektu, HZS blokiran |
+| `005_admin_i_sale.sql` | 14.12.2026. | admin logistike (Nikola), Nikolina uloga koordinatora obrisana; spratovi po zgradi; 33 sale sa tabli; provereno simulacijom (rollback): admin vodi sva tri projekta, 4. sprat stare zgrade odbijen, admin se ne dodaje iz aplikacije |
