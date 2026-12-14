@@ -38,3 +38,4 @@ npm run dev
 | `004_projekti.sql` | 14.12.2026. | projekti fon-hakaton, hzs, s2s; uloge Nikole i Matije prešle u fon-hakaton; 53 politike; provereno simulacijom (rollback): lead radi na svom projektu, HZS blokiran |
 | `005_admin_i_sale.sql` | 14.12.2026. | admin logistike (Nikola), Nikolina uloga koordinatora obrisana; spratovi po zgradi; 33 sale sa tabli; provereno simulacijom (rollback): admin vodi sva tri projekta, 4. sprat stare zgrade odbijen, admin se ne dodaje iz aplikacije |
 | `006_zalihe_raspodela.sql` | 14.12.2026. | raspodela samo na lokacije istog projekta (2 politike); provereno simulacijom (rollback): lokacija HZS-a i raspodela preko stanja odbijene |
+| `007_faza2.sql` | 14.12.2026. | masterplan, smene, prijava pomoćne logistike, oprema, paketi (7 tabela, 3 funkcije, RLS); provereno simulacijom (rollback): član se prijavljuje i upisuje svoju opremu, a ne menja status, smene, pakete ni tuđu opremu; lead prihvata prijavu |
