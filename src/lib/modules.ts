@@ -26,8 +26,8 @@ export interface PanelModule {
 export const modules: PanelModule[] = [
   { slug: "aktivnosti", name: "Aktivnosti", description: "Rokovi, zaduženi i status svake aktivnosti logistike.", icon: ListChecksIcon, phase: 1, ready: true },
   { slug: "clanovi", name: "Članovi", description: "Tim logistike i pomoćna logistika, sa kontaktima.", icon: UsersIcon, phase: 1, ready: true },
-  { slug: "sale", name: "Sale i ključevi", description: "Sale, namena, period korišćenja i ko drži ključ.", icon: DoorOpenIcon, phase: 1, ready: false },
-  { slug: "agenda", name: "Agenda", description: "Satnica po danima, sa proverom preklapanja sala.", icon: CalendarClockIcon, phase: 1, ready: false },
+  { slug: "sale", name: "Sale i ključevi", description: "Sale, namena, period korišćenja i ko drži ključ.", icon: DoorOpenIcon, phase: 1, ready: true },
+  { slug: "agenda", name: "Agenda", description: "Satnica po danima, sa proverom preklapanja sala.", icon: CalendarClockIcon, phase: 1, ready: true },
   { slug: "zalihe", name: "Zalihe", description: "Stanje, šta poručiti, raspodela po lokacijama i kupovina.", icon: BoxesIcon, phase: 1, ready: false },
   { slug: "masterplan", name: "Masterplan", description: "Detaljan redosled aktivnosti tokom projekta.", icon: ClipboardListIcon, phase: 2, ready: false },
   { slug: "smene", name: "Smene", description: "Šefovi smena, članovi i pokrivenost masterplana.", icon: TimerIcon, phase: 2, ready: false },
