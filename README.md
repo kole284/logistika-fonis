@@ -17,6 +17,9 @@ npm run dev
 ## Baza: postojeći podaci se ne diraju
 
 - Iz `public` šeme panel samo čita (`auth.getUser`, `public.my_access()`, `public.is_member()`).
-- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije sadrže samo `CREATE` unutar te šeme. Nema `ALTER`, `UPDATE`, `DELETE`, `DROP` ni `CREATE OR REPLACE` nad objektima van nje.
+- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije prave i menjaju samo objekte u toj šemi. Nema `UPDATE`, `DELETE`, `DROP`, `TRUNCATE` ni `CREATE OR REPLACE`, a nema ni stranih ključeva prema `public`.
+- `npm test` (`src/lib/migrations.test.ts`) pada ako neka migracija cilja nešto van `public-logistika`.
+- `tests/db/run.sh "<psql konekcija>"` pušta migracije na privremenu lokalnu Postgres bazu sa imitacijom Supabase-a, proverava RLS i pravila i potvrđuje da su `public` i `auth` šema posle migracija identične kao pre.
 - Migracije se pokreću tek posle pregleda. Šema `public-logistika` se **dodaje** u Exposed schemas (Data API), a postojeće šeme ostaju na listi.
 - Dok šema ne postoji, svi prijavljeni su `viewer`.
+- Posle prve migracije prvog koordinatora logistike (`lead`) dodaje super admin platforme. Posle toga koordinator sam dodaje članove.
