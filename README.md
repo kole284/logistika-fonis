@@ -19,12 +19,14 @@ npm run dev
 ## Baza: postojeći podaci se ne diraju
 
 - Iz `public` šeme panel samo čita (`auth.getUser`, `public.my_access()`, `public.is_member()`).
-- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije prave i menjaju samo objekte u toj šemi. Nema `UPDATE`, `DELETE`, `TRUNCATE` ni `CREATE OR REPLACE`, a nema ni stranih ključeva prema `public`. `DROP` je dozvoljen samo za naše funkcije, indekse, okidače, politike i kolone/ograničenja naših tabela, nikad za tabelu ili šemu.
+- Sve tabele, funkcije i uloge logistike su u posebnoj šemi `public-logistika` (`docs/migrations/`). Migracije prave i menjaju samo objekte u toj šemi. Nema `UPDATE` ni `TRUNCATE`. `DELETE FROM` i `CREATE OR REPLACE FUNCTION` su dozvoljeni samo nad `"public-logistika"`. Nema ni stranih ključeva prema `public`. `DROP` je dozvoljen samo za naše funkcije, indekse, okidače, politike i kolone/ograničenja naših tabela, nikad za tabelu ili šemu.
 - `npm test` (`src/lib/migrations.test.ts`) pada ako neka migracija cilja nešto van `public-logistika`.
 - `tests/db/run.sh "<psql konekcija>"` pušta migracije na privremenu lokalnu Postgres bazu sa imitacijom Supabase-a, proverava RLS i pravila i potvrđuje da su `public` i `auth` šema posle migracija identične kao pre.
 - Migracije se pokreću tek posle pregleda. Šema `public-logistika` se **dodaje** u Exposed schemas (Data API), a postojeće šeme ostaju na listi.
 - Dok šema ne postoji, svi prijavljeni su `viewer`.
-- Koordinatora (`lead`) projekta dodaje super admin platforme (`insert into "public-logistika".uloga (email, role, projekat)`). Posle toga koordinator sam dodaje članove svog projekta.
+- Admin logistike (`"public-logistika".admin`, za sada Nikola Kostić) ima sva prava na svim projektima, kao super admin platforme, ali samo u ovom panelu. Admin se dodaje samo migracijom ili iz SQL editora.
+- Koordinatora (`lead`) projekta dodaje admin logistike ili super admin platforme (`insert into "public-logistika".uloga (email, role, projekat)`). Posle toga koordinator sam dodaje članove svog projekta.
+- Spratovi po zgradi, kao na tablama u holu. Nova zgrada: P2 (-2), P1 (-1), prizemlje (0), 1–4. sprat. Stara zgrada: nivo -1 (-1), prizemlje (0), nivo 1–3 (u bazi 11–13), 1–3. sprat.
 
 ## Primenjene migracije (Supabase projekat S2S)
 

@@ -193,7 +193,7 @@ function StavkaForm({
               data-active={value.sale.includes(s.id)}
               aria-pressed={value.sale.includes(s.id)}
               onClick={() => toggleSala(s.id)}
-              title={s.mapa ? undefined : `${spratLabel(s.sprat)}, nije ucrtana`}
+              title={s.mapa ? undefined : `${spratLabel(s.zgrada, s.sprat)}, nije ucrtana`}
               className={fonisChip}
             >
               {s.naziv}

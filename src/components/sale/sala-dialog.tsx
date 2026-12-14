@@ -156,7 +156,11 @@ function SalaForm({
           <select
             id="sala-zgrada"
             value={value.zgrada}
-            onChange={(e) => set("zgrada", e.target.value as Zgrada)}
+            onChange={(e) => {
+              const zgrada = e.target.value as Zgrada;
+              // The other building may not have this floor: fall back to its ground floor.
+              setValue((prev) => ({ ...prev, zgrada, sprat: SPRATOVI[zgrada].includes(prev.sprat) ? prev.sprat : 0 }));
+            }}
             className={fonisField}
           >
             {ZGRADE.map((z) => (
@@ -172,8 +176,8 @@ function SalaForm({
             onChange={(e) => set("sprat", Number(e.target.value))}
             className={fonisField}
           >
-            {SPRATOVI.map((s) => (
-              <option key={s} value={s}>{spratLabel(s)}</option>
+            {SPRATOVI[value.zgrada].map((s) => (
+              <option key={s} value={s}>{spratLabel(value.zgrada, s)}</option>
             ))}
           </select>
         </div>

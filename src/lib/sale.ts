@@ -10,11 +10,28 @@ export type Zgrada = (typeof ZGRADE)[number];
 export const ZGRADA_LABELS: Record<Zgrada, string> = { nova: "Nova zgrada", stara: "Stara zgrada" };
 export const isZgrada = (v: unknown): v is Zgrada => v === "nova" || v === "stara";
 
-export const SPRATOVI = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
-export function spratLabel(sprat: number): string {
-  if (sprat === -1) return "Suteren";
+/**
+ * Floors per building, in the order of the boards in the hall (matches
+ * migration 005). Nova: garages P2 and P1 under the ground floor. Stara: the
+ * levels between floors (nivo 1–3) are stored as 11–13.
+ */
+export const SPRATOVI: Record<Zgrada, readonly number[]> = {
+  nova: [-2, -1, 0, 1, 2, 3, 4],
+  stara: [-1, 0, 11, 12, 13, 1, 2, 3],
+};
+
+export function spratLabel(zgrada: Zgrada, sprat: number): string {
   if (sprat === 0) return "Prizemlje";
+  if (zgrada === "nova" && sprat < 0) return `P${-sprat}`;
+  if (zgrada === "stara" && sprat === -1) return "Nivo -1";
+  if (zgrada === "stara" && sprat > 10) return `Nivo ${sprat - 10}`;
   return `${sprat}. sprat`;
+}
+
+/** Sort key of a floor: building first, then the board's order. */
+function floorOrder(f: { zgrada: Zgrada; sprat: number }): number {
+  const i = SPRATOVI[f.zgrada].indexOf(f.sprat);
+  return ZGRADE.indexOf(f.zgrada) * 100 + (i === -1 ? 99 : i);
 }
 
 export interface Rect {
@@ -77,9 +94,7 @@ export function overlappingRooms(sale: Sala[], rect: Rect, floor: { zgrada: Zgra
 export function floorsInUse(sale: Pick<Sala, "zgrada" | "sprat">[]): { zgrada: Zgrada; sprat: number }[] {
   const seen = new Map<string, { zgrada: Zgrada; sprat: number }>();
   for (const s of sale) seen.set(`${s.zgrada}:${s.sprat}`, { zgrada: s.zgrada, sprat: s.sprat });
-  return [...seen.values()].sort((a, b) =>
-    a.zgrada === b.zgrada ? a.sprat - b.sprat : ZGRADE.indexOf(a.zgrada) - ZGRADE.indexOf(b.zgrada),
-  );
+  return [...seen.values()].sort((a, b) => floorOrder(a) - floorOrder(b));
 }
 
 export interface SalaInput {
@@ -119,7 +134,7 @@ export function validateSala(input: SalaInput): Validated<{
   const napomena = input.napomena.trim();
   if (napomena.length > 2000) return { ok: false, error: "Napomena je duža od 2000 karaktera" };
   if (!isZgrada(input.zgrada)) return { ok: false, error: "Nepoznata zgrada" };
-  if (!(SPRATOVI as readonly number[]).includes(input.sprat)) return { ok: false, error: "Nepoznat sprat" };
+  if (!SPRATOVI[input.zgrada].includes(input.sprat)) return { ok: false, error: "Ta zgrada nema taj sprat" };
   const kap = input.kapacitet.trim();
   const kapacitet = kap ? Number(kap) : null;
   if (kapacitet !== null && (!Number.isInteger(kapacitet) || kapacitet < 1 || kapacitet > 2000)) {

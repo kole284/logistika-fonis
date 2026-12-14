@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { isProjekat, type ProjekatSlug } from "@/lib/projekti";
 import { LOGIN_PATH } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { accessFrom, canLead, canWork, logistikaAccess, type Access, type LogistikaAccess } from "./roles";
+import { accessFrom, canLead, canWork, canWorkAny, logistikaAccess, type Access, type LogistikaAccess } from "./roles";
 
 export interface Viewer {
   userId: string;
@@ -31,10 +31,14 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   // Logistika roles in every project at once; on an error everyone is a viewer.
   const logistika = await createClient("logistika");
-  const { data: roles, error: rolesError } = await logistika.rpc("my_roles");
+  const [{ data: roles, error: rolesError }, { data: isAdmin, error: adminError }] = await Promise.all([
+    logistika.rpc("my_roles"),
+    logistika.rpc("is_admin"),
+  ]);
   if (rolesError) console.error("Greška pri učitavanju uloga logistike", rolesError.code);
+  if (adminError) console.error("Greška pri proveri admina logistike", adminError.code);
 
-  return { userId: user.id, email: user.email ?? "", access: accessFrom(myAccess, roles) };
+  return { userId: user.id, email: user.email ?? "", access: accessFrom(myAccess, roles, isAdmin) };
 });
 
 /** For pages: signed in and a FONIS member, or off to the login page. */
@@ -83,6 +87,6 @@ export async function actionErrorAnyProject(): Promise<string | null> {
   const viewer = await getViewer();
   if (!viewer) return "niste prijavljeni";
   if (!viewer.access) return "nalog nema pristup panelu";
-  if (viewer.access.platformRole === "super" || Object.keys(viewer.access.uloge).length > 0) return null;
+  if (canWorkAny(viewer.access)) return null;
   return "nemate dozvolu za ovu radnju";
 }

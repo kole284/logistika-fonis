@@ -23,11 +23,17 @@ function statements(sql: string): string {
 describe.each(files)("%s", (file) => {
   const sql = statements(readFileSync(join(DIR, file), "utf8"));
 
-  it("never uses CREATE OR REPLACE, TRUNCATE, UPDATE or DELETE FROM", () => {
-    expect(sql).not.toMatch(/\bcreate\s+or\s+replace\b/i);
+  it("never uses TRUNCATE or UPDATE", () => {
     expect(sql).not.toMatch(/\btruncate\b/i);
     expect(sql).not.toMatch(/^\s*update\s+/im);
-    expect(sql).not.toMatch(/\bdelete\s+from\b/i);
+  });
+
+  it("uses CREATE OR REPLACE and DELETE FROM only on public-logistika", () => {
+    for (const m of sql.matchAll(/\bcreate\s+or\s+replace\s+(\w+)\s+("?[\w-]+"?)/gi)) {
+      expect(m[1].toLowerCase(), m[0]).toBe("function");
+      expect(m[2], m[0]).toBe(SCHEMA);
+    }
+    for (const m of sql.matchAll(/\bdelete\s+from\s+("?[\w-]+"?)/gi)) expect(m[1], m[0]).toBe(SCHEMA);
   });
 
   it("creates, alters and inserts only inside public-logistika", () => {

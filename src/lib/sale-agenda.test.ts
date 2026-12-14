@@ -10,7 +10,7 @@ import {
   validateStavka,
   type AgendaStavka,
 } from "./agenda";
-import { floorsInUse, floorTabs, isRect, overlappingRooms, rectFromCells, validateSala, type Sala } from "./sale";
+import { floorsInUse, floorTabs, isRect, overlappingRooms, rectFromCells, spratLabel, validateSala, type Sala } from "./sale";
 
 const sala = (over: Partial<Sala>): Sala => ({
   id: "s1",
@@ -56,6 +56,22 @@ describe("map grid", () => {
     expect(f).toEqual([{ zgrada: "nova", sprat: 0 }, { zgrada: "nova", sprat: 2 }, { zgrada: "stara", sprat: 1 }]);
   });
 
+  it("stara: levels 1–3 come between the ground floor and the 1st floor, like on the board", () => {
+    const f = floorsInUse([1, 12, 0, -1, 11].map((sprat) => sala({ zgrada: "stara", sprat })));
+    expect(f.map((x) => x.sprat)).toEqual([-1, 0, 11, 12, 1]);
+    const n = floorsInUse([2, -2, 0, -1].map((sprat) => sala({ sprat })));
+    expect(n.map((x) => x.sprat)).toEqual([-2, -1, 0, 2]);
+  });
+
+  it("floor labels per building", () => {
+    expect(spratLabel("nova", -2)).toBe("P2");
+    expect(spratLabel("nova", 0)).toBe("Prizemlje");
+    expect(spratLabel("nova", 4)).toBe("4. sprat");
+    expect(spratLabel("stara", -1)).toBe("Nivo -1");
+    expect(spratLabel("stara", 12)).toBe("Nivo 2");
+    expect(spratLabel("stara", 3)).toBe("3. sprat");
+  });
+
   it("floor tabs include the floor being looked at, once", () => {
     const sale = [sala({ sprat: 0 }), sala({ sprat: 0 })];
     expect(floorTabs(sale, { zgrada: "nova", sprat: 0 })).toEqual([{ zgrada: "nova", sprat: 0 }]);
@@ -68,6 +84,10 @@ describe("map grid", () => {
     expect(validateSala(base)).toMatchObject({ ok: true, value: { naziv: "AMF 4", kapacitet: 200, namena: null } });
     expect(validateSala({ ...base, kapacitet: "2,5" }).ok).toBe(false);
     expect(validateSala({ ...base, naziv: "" }).ok).toBe(false);
+    expect(validateSala({ ...base, sprat: -2 }).ok).toBe(true);
+    expect(validateSala({ ...base, sprat: 11 }).ok).toBe(false);
+    expect(validateSala({ ...base, zgrada: "stara", sprat: 11 }).ok).toBe(true);
+    expect(validateSala({ ...base, zgrada: "stara", sprat: 4 }).ok).toBe(false);
     expect(validateSala({ ...base, od: "2026-12-12T09:00", do: "2026-12-13T15:00" })).toMatchObject({
       ok: true,
       value: { koristi_se_od: "2026-12-12T08:00:00.000Z", koristi_se_do: "2026-12-13T14:00:00.000Z" },

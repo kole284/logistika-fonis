@@ -156,7 +156,7 @@ export function SaleBoard({
                 <div>
                   <h2 className="text-lg font-medium text-white">{selected.naziv}</h2>
                   <p className="text-xs text-muted-foreground">
-                    {ZGRADA_LABELS[selected.zgrada]} · {spratLabel(selected.sprat)}
+                    {ZGRADA_LABELS[selected.zgrada]} · {spratLabel(selected.zgrada, selected.sprat)}
                     {selected.kapacitet ? ` · ${selected.kapacitet} mesta` : ""}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export function SaleBoard({
             </div>
           )}
 
-          <SalaList title={`${ZGRADA_LABELS[floor.zgrada]} · ${spratLabel(floor.sprat)}`} sale={onFloor.filter((s) => s.mapa)} names={names} selectedId={selectedId} onSelect={select} />
+          <SalaList title={`${ZGRADA_LABELS[floor.zgrada]} · ${spratLabel(floor.zgrada, floor.sprat)}`} sale={onFloor.filter((s) => s.mapa)} names={names} selectedId={selectedId} onSelect={select} />
           <SalaList
             title="Nisu ucrtane"
             sale={unplaced}
@@ -281,7 +281,7 @@ function SalaList({
             <button type="button" onClick={() => onSelect(s)} className="min-w-0 flex-1 text-left">
               <span className="block truncate text-sm text-white">{s.naziv}</span>
               <span className="block truncate text-xs text-muted-foreground">
-                {s.mapa ? "" : `${ZGRADA_LABELS[s.zgrada]} · ${spratLabel(s.sprat)} · `}
+                {s.mapa ? "" : `${ZGRADA_LABELS[s.zgrada]} · ${spratLabel(s.zgrada, s.sprat)} · `}
                 {s.kljucKod ? `ključ: ${s.kljucIme ?? names.get(s.kljucKod) ?? "?"}` : "ključ: portirnica"}
               </span>
             </button>

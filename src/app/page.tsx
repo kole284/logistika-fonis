@@ -4,21 +4,16 @@ import { FonisShell } from "@/components/fonis-shell";
 import { fonisTile } from "@/components/fonis-styles";
 import { FonisUserMenu } from "@/components/fonis-user-menu";
 import { requireAccess } from "@/lib/auth/dal";
-import { logistikaAccess, ROLE_LABELS } from "@/lib/auth/roles";
+import { logistikaAccess, mainRole, ROLE_LABELS } from "@/lib/auth/roles";
 import { PROJEKTI } from "@/lib/projekti";
 import { cn } from "@/lib/utils";
 
 /** Home: one card per project, like the HR panel; each opens that project's logistika. */
 export default async function Home() {
   const { access } = await requireAccess();
-  const roles = Object.values(access.uloge);
-  const mainRole =
-    access.platformRole === "super"
-      ? ROLE_LABELS.super
-      : ROLE_LABELS[roles.includes("lead") ? "lead" : roles.includes("member") ? "member" : "viewer"];
 
   return (
-    <FonisShell headerRight={<FonisUserMenu email={access.email} roleLabel={mainRole} />}>
+    <FonisShell headerRight={<FonisUserMenu email={access.email} roleLabel={ROLE_LABELS[mainRole(access)]} />}>
       <div className="mb-8 space-y-2">
         <p className="text-sm tracking-widest text-fonis-accent uppercase">FONIS</p>
         <h1 className="text-3xl font-medium tracking-wider uppercase">Logistika</h1>

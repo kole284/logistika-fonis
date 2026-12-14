@@ -85,7 +85,7 @@ export function FonMapa({
             onClick={() => onFloorChange(f)}
             className={fonisChip}
           >
-            {ZGRADA_LABELS[f.zgrada]} · {spratLabel(f.sprat)}
+            {ZGRADA_LABELS[f.zgrada]} · {spratLabel(f.zgrada, f.sprat)}
           </button>
         ))}
       </div>
@@ -94,7 +94,7 @@ export function FonMapa({
         ref={svgRef}
         viewBox={`0 0 ${GRID_W * CELL} ${GRID_H * CELL}`}
         role="img"
-        aria-label={`Mapa: ${ZGRADA_LABELS[floor.zgrada]}, ${spratLabel(floor.sprat)}`}
+        aria-label={`Mapa: ${ZGRADA_LABELS[floor.zgrada]}, ${spratLabel(floor.zgrada, floor.sprat)}`}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -179,7 +179,7 @@ export function FonMapa({
       </svg>
       {drawing && (
         <p className="text-sm text-fonis-accent">
-          Prevuci po mreži da ucrtaš salu „{drawing.naziv}“ ({ZGRADA_LABELS[drawing.zgrada]}, {spratLabel(drawing.sprat)}).
+          Prevuci po mreži da ucrtaš salu „{drawing.naziv}“ ({ZGRADA_LABELS[drawing.zgrada]}, {spratLabel(drawing.zgrada, drawing.sprat)}).
         </p>
       )}
     </div>
