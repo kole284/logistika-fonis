@@ -90,3 +90,16 @@ export async function actionErrorAnyProject(): Promise<string | null> {
   if (canWorkAny(viewer.access)) return null;
   return "nemate dozvolu za ovu radnju";
 }
+
+/**
+ * For actions any FONIS member may take for themselves (applying for
+ * pomoćna logistika, their own equipment): their email and whether they
+ * also work logistika on this project.
+ */
+export async function actionMember(projekat: string): Promise<{ email: string; work: boolean } | { error: string }> {
+  if (!isProjekat(projekat)) return { error: "nepoznat projekat" };
+  const viewer = await getViewer();
+  if (!viewer) return { error: "niste prijavljeni" };
+  if (!viewer.access) return { error: "nalog nema pristup panelu" };
+  return { email: viewer.access.email.toLowerCase(), work: canWork(logistikaAccess(viewer.access, projekat)) };
+}

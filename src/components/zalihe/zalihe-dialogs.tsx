@@ -1,76 +1,15 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { Loader2Icon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import { useState, type FormEvent } from "react";
 import { deleteLokacija, deleteProizvod, promeniStanje, saveLokacija, saveProizvod, type PromenaStanja } from "@/actions/zalihe";
-import type { ActionResult } from "@/actions/result";
-import { fonisField, fonisPill } from "@/components/fonis-styles";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { fieldLabel as label, FormDialog as ZaliheDialog, FormFooter as Footer, useSubmit } from "@/components/form-kit";
+import { fonisField } from "@/components/fonis-styles";
+import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { SalaIzbor } from "@/lib/data/zalihe";
 import { cn } from "@/lib/utils";
 import { formatPaketi, parseKolicina, type Lokacija, type Proizvod, type ProizvodInput } from "@/lib/zalihe";
 
-const label = "mb-1.5 block text-xs tracking-widest text-muted-foreground uppercase";
-
-/** Dialog frame; the form inside mounts fresh each time it opens. */
-export function ZaliheDialog({ open, onOpenChange, children }: { open: boolean; onOpenChange: (o: boolean) => void; children: ReactNode }) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">{open && children}</DialogContent>
-    </Dialog>
-  );
-}
-
-/** Save and (optionally) delete buttons, the error line, and the pending state. */
-function useSubmit(onDone: () => void) {
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-  function run(action: () => Promise<ActionResult>, success: string) {
-    setError(null);
-    startTransition(async () => {
-      const result = await action();
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      toast.success(success);
-      onDone();
-    });
-  }
-  return { error, isPending, run };
-}
-
-function Footer({ error, isPending, onDelete, saveLabel = "Sačuvaj" }: { error: string | null; isPending: boolean; onDelete?: () => void; saveLabel?: string }) {
-  return (
-    <>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <div className="flex items-center justify-between gap-3 pt-2">
-        {onDelete ? (
-          <button
-            type="button"
-            onClick={onDelete}
-            disabled={isPending}
-            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-          >
-            <Trash2Icon className="size-4" />
-            Obriši
-          </button>
-        ) : (
-          <span />
-        )}
-        <button type="submit" disabled={isPending} className={cn(fonisPill, "px-6 py-2")}>
-          {isPending && <Loader2Icon className="size-4 animate-spin" />}
-          {saveLabel}
-        </button>
-      </div>
-    </>
-  );
-}
+export { ZaliheDialog };
 
 /** Live "= 111 kom" under an amount field, so "4×24 + 15" is checked while typing. */
 function Ukupno({ text, pakovanje }: { text: string; pakovanje: number }) {

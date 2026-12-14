@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/actions/result";
 import { actionError } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_KOLICINA, parseKolicina, validateLokacija, validateProizvod, type ProizvodInput } from "@/lib/zalihe";
+import { promeni, type PromenaStanja } from "@/lib/data/stanje";
+import { parseKolicina, validateLokacija, validateProizvod, type ProizvodInput } from "@/lib/zalihe";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const revalidate = (projekat: string) => revalidatePath(`/${projekat}/zalihe`);
@@ -53,37 +54,7 @@ export async function deleteProizvod(projekat: string, id: string): Promise<Acti
   return { ok: true };
 }
 
-export type PromenaStanja = "dodaj" | "oduzmi" | "postavi";
-
-/** Changes stock by an amount ("2×24", "5p") without overwriting someone else's change made meanwhile. */
-async function promeni(projekat: string, id: string, nacin: PromenaStanja, koliko: string | number): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("proizvod")
-    .select("stanje, pakovanje")
-    .eq("id", id)
-    .eq("projekat", projekat)
-    .maybeSingle();
-  if (error) return { ok: false, error: `Nije sačuvano: ${error.message}` };
-  if (!data) return { ok: false, error: "Proizvod ne postoji" };
-
-  const n = typeof koliko === "number" ? koliko : parseKolicina(koliko, data.pakovanje);
-  if (n === null) return { ok: false, error: "Količina nije ispravna (npr. 24, 2×24 ili 2p)" };
-  const novo = nacin === "postavi" ? n : nacin === "dodaj" ? data.stanje + n : data.stanje - n;
-  if (novo < 0) return { ok: false, error: `Na stanju je samo ${data.stanje}` };
-  if (novo > MAX_KOLICINA) return { ok: false, error: "Stanje je preveliko" };
-
-  const updated = await supabase
-    .from("proizvod")
-    .update({ stanje: novo })
-    .eq("id", id)
-    .eq("projekat", projekat)
-    .eq("stanje", data.stanje)
-    .select("id");
-  if (updated.error) return { ok: false, error: `Nije sačuvano: ${readable(updated.error.message)}` };
-  if (updated.data.length === 0) return { ok: false, error: "Neko je u međuvremenu promenio stanje. Osveži i pokušaj ponovo." };
-  return { ok: true };
-}
+export type { PromenaStanja };
 
 export async function promeniStanje(projekat: string, id: string, nacin: PromenaStanja, koliko: string): Promise<ActionResult> {
   if (!["dodaj", "oduzmi", "postavi"].includes(nacin)) return { ok: false, error: "Neispravni podaci" };

@@ -8,6 +8,7 @@ import {
   ListChecksIcon,
   PackageIcon,
   PlugIcon,
+  SirenIcon,
   TimerIcon,
   UsersIcon,
 } from "lucide-react";
@@ -29,9 +30,10 @@ export const modules: PanelModule[] = [
   { slug: "sale", name: "Sale i ključevi", description: "Sale, namena, period korišćenja i ko drži ključ.", icon: DoorOpenIcon, phase: 1, ready: true },
   { slug: "agenda", name: "Agenda", description: "Satnica po danima, sa proverom preklapanja sala.", icon: CalendarClockIcon, phase: 1, ready: true },
   { slug: "zalihe", name: "Zalihe", description: "Stanje, šta fali i raspodela po lokacijama.", icon: BoxesIcon, phase: 1, ready: true },
-  { slug: "masterplan", name: "Masterplan", description: "Detaljan redosled aktivnosti tokom projekta.", icon: ClipboardListIcon, phase: 2, ready: false },
-  { slug: "smene", name: "Smene", description: "Šefovi smena, članovi i pokrivenost masterplana.", icon: TimerIcon, phase: 2, ready: false },
-  { slug: "prijava", name: "Pomoćna logistika", description: "Prijava FONIS-ovaca za smene na danima projekta.", icon: HandHelpingIcon, phase: 2, ready: false },
-  { slug: "oprema", name: "Oprema", description: "Produžni kablovi i kuvala: ko donosi, gde su, vraćeni.", icon: PlugIcon, phase: 2, ready: false },
-  { slug: "paketi", name: "Paketi", description: "Prijem paketa od partnera, sa CR-om.", icon: PackageIcon, phase: 2, ready: false },
+  { slug: "masterplan", name: "Masterplan", description: "Detaljan redosled aktivnosti tokom projekta.", icon: ClipboardListIcon, phase: 2, ready: true },
+  { slug: "smene", name: "Smene", description: "Šefovi smena, članovi i pokrivenost masterplana.", icon: TimerIcon, phase: 2, ready: true },
+  { slug: "prijava", name: "Pomoćna logistika", description: "Prijava FONIS-ovaca za smene na danima projekta.", icon: HandHelpingIcon, phase: 2, ready: true },
+  { slug: "oprema", name: "Oprema", description: "Produžni kablovi i kuvala: ko donosi, gde su, vraćeni.", icon: PlugIcon, phase: 2, ready: true },
+  { slug: "paketi", name: "Paketi", description: "Prijem paketa od partnera, sa CR-om.", icon: PackageIcon, phase: 2, ready: true },
+  { slug: "dan", name: "Dan-D", description: "Na dan projekta: šta je sada, ko je dežuran i šta fali.", icon: SirenIcon, phase: 2, ready: true },
 ];
