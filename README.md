@@ -30,3 +30,4 @@ npm run dev
 |---|---|---|
 | `001_logistika_faza1.sql` | 14.12.2026. | šema `public-logistika`: 12 tabela, sve sa RLS, 48 politika, 9 funkcija; `public.member` netaknut (18 redova) |
 | `002_odobrava_koordinator.sql` | 14.12.2026. | trigger na `aktivnost`: odobrava samo koordinator; provereno simulacijom (rollback) |
+| `003_mapa_sala.sql` | 14.12.2026. | kolone zgrada, sprat, kapacitet i mapa_* na `sala`; provereno simulacijom (rollback): lead upisuje, mapa van mreže i pola mape odbijeni, viewer blokiran |
