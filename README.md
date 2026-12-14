@@ -2,7 +2,7 @@
 
 Panel za logistiku FONIS projekata (FON Hakaton, HZS, S2S): aktivnosti i rokovi, agenda, sale, zalihe, masterplan, smene, pomoćna logistika, oprema i paketi.
 
-Kao u HR panelu, početna strana nudi projekte, a svaki ima svoj deo (`/fon-hakaton`, `/hzs`, `/s2s`). Tim, uloge, aktivnosti, agenda i zalihe su po projektu. Sale sa mapom FON-a i ključevi su zajednički; namena, period i napomena sale su po projektu.
+Kao u HR panelu, početna strana nudi projekte, a svaki ima svoj deo (`/fon-hakaton`, `/hzs`, `/s2s`). Tim, uloge, aktivnosti, agenda i zalihe su po projektu. Logistika ne kupuje: tabela `kupovina` iz 001 postoji, ali je panel ne koristi. Sale sa mapom FON-a i ključevi su zajednički; namena, period i napomena sale su po projektu.
 
 Stack i auth su preuzeti iz HR panela (`strahinjasokolovic1/hr-app`): Next.js 16, Tailwind 4 + shadcn, Supabase (isti FONIS projekat), Google prijava za `@fonis.rs`. Hosting je na Vercel-u.
 
@@ -37,3 +37,4 @@ npm run dev
 | `003_mapa_sala.sql` | 14.12.2026. | kolone zgrada, sprat, kapacitet i mapa_* na `sala`; provereno simulacijom (rollback): lead upisuje, mapa van mreže i pola mape odbijeni, viewer blokiran |
 | `004_projekti.sql` | 14.12.2026. | projekti fon-hakaton, hzs, s2s; uloge Nikole i Matije prešle u fon-hakaton; 53 politike; provereno simulacijom (rollback): lead radi na svom projektu, HZS blokiran |
 | `005_admin_i_sale.sql` | 14.12.2026. | admin logistike (Nikola), Nikolina uloga koordinatora obrisana; spratovi po zgradi; 33 sale sa tabli; provereno simulacijom (rollback): admin vodi sva tri projekta, 4. sprat stare zgrade odbijen, admin se ne dodaje iz aplikacije |
+| `006_zalihe_raspodela.sql` | 14.12.2026. | raspodela samo na lokacije istog projekta (2 politike); provereno simulacijom (rollback): lokacija HZS-a i raspodela preko stanja odbijene |
