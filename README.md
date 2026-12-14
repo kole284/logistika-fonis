@@ -23,3 +23,9 @@ npm run dev
 - Migracije se pokreću tek posle pregleda. Šema `public-logistika` se **dodaje** u Exposed schemas (Data API), a postojeće šeme ostaju na listi.
 - Dok šema ne postoji, svi prijavljeni su `viewer`.
 - Posle prve migracije prvog koordinatora logistike (`lead`) dodaje super admin platforme. Posle toga koordinator sam dodaje članove.
+
+## Primenjene migracije (Supabase projekat S2S)
+
+| Migracija | Datum | Rezultat |
+|---|---|---|
+| `001_logistika_faza1.sql` | 14.12.2026. | šema `public-logistika`: 12 tabela, sve sa RLS, 48 politika, 9 funkcija; `public.member` netaknut (18 redova) |
