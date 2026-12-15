@@ -1,7 +1,9 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { AgendaBoard } from "@/components/agenda/agenda-board";
 import { PageError, PanelPage } from "@/components/panel-page";
 import type { AgendaStavka } from "@/lib/agenda";
 import { requireProjekat } from "@/lib/auth/dal";
+import { canWork } from "@/lib/auth/roles";
 import { fetchAgenda, fetchSale } from "@/lib/data/sale";
 import type { Sala } from "@/lib/sale";
 
@@ -27,6 +29,7 @@ export default async function AgendaPage({ params }: PageProps<"/[projekat]/agen
       current="agenda"
       title="Agenda"
       description="Satnica po danima. Crveno: ista sala je zauzeta u isto vreme."
+      actions={!loadError ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "agenda", agenda: stavke, sale }} /> : undefined}
     >
       {loadError ? <PageError message={loadError} /> : <AgendaBoard projekat={projekat} stavke={stavke} sale={sale} role={role} />}
     </PanelPage>

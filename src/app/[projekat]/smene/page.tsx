@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { SmeneBoard } from "@/components/smene/smene-board";
 import { requireProjekat } from "@/lib/auth/dal";
@@ -25,6 +26,7 @@ export default async function SmenePage({ params }: PageProps<"/[projekat]/smene
       current="smene"
       title="Smene"
       description="Šef smene i ljudi po smenama. Upozorenje kad masterplan u nekom trenutku traži više ljudi."
+      actions={data ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "smene", smene: data.smene, clanovi: data.clanovi }} /> : undefined}
     >
       {error !== null ? <PageError message={error} /> : <SmeneBoard projekat={projekat} myClanId={myClanId} canEdit={canWork(role)} {...data} />}
     </PanelPage>

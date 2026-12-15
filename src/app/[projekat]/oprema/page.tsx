@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { OpremaBoard } from "@/components/oprema/oprema-board";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { requireProjekat } from "@/lib/auth/dal";
@@ -22,6 +23,7 @@ export default async function OpremaPage({ params }: PageProps<"/[projekat]/opre
       current="oprema"
       title="Oprema"
       description="Produžni kablovi i kuvala koje članovi donose: čije je, gde je i da li je vraćeno."
+      actions={data ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "oprema", oprema: data.oprema, sale: data.sale }} /> : undefined}
     >
       {error !== null ? (
         <PageError message={error} />

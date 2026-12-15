@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { PaketiBoard } from "@/components/paketi/paketi-board";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { requireProjekat } from "@/lib/auth/dal";
@@ -24,6 +25,7 @@ export default async function PaketiPage({ params }: PageProps<"/[projekat]/pake
       current="paketi"
       title="Paketi"
       description="Šta partneri šalju, kad stiže i ko prima. Pri prijemu se količina može dodati na zalihe."
+      actions={data ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "paketi", paketi: data.paketi, clanovi: data.clanovi, proizvodi: data.proizvodi }} /> : undefined}
     >
       {error !== null ? <PageError message={error} /> : <PaketiBoard projekat={projekat} canEdit={canWork(role)} {...data} />}
     </PanelPage>

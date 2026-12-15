@@ -1,7 +1,9 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { AktivnostiBoard } from "@/components/aktivnosti/aktivnosti-board";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { todayInBelgrade, type Aktivnost, type Clan } from "@/lib/aktivnosti";
 import { requireProjekat } from "@/lib/auth/dal";
+import { canWork } from "@/lib/auth/roles";
 import { fetchAktivnosti, fetchClanovi } from "@/lib/data/aktivnosti";
 
 export const metadata = { title: "Aktivnosti | FONIS Logistika" };
@@ -29,6 +31,7 @@ export default async function AktivnostiPage({ params }: PageProps<"/[projekat]/
       current="aktivnosti"
       title="Aktivnosti"
       description="Rokovi i statusi logistike. Crveno: rok je prošao, a aktivnost nije odobrena."
+      actions={!loadError ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "aktivnosti", aktivnosti, clanovi }} /> : undefined}
     >
       {loadError ? (
         <PageError message={loadError} />

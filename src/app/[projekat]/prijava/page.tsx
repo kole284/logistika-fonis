@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { PrijavaBoard } from "@/components/prijava/prijava-board";
 import { requireProjekat } from "@/lib/auth/dal";
@@ -22,6 +23,7 @@ export default async function PrijavaPage({ params }: PageProps<"/[projekat]/pri
       current="prijava"
       title="Pomoćna logistika"
       description="Prijava za smene na danima projekta, umesto Google forme. Logistika prihvata i raspoređuje."
+      actions={data && canWork(role) ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "prijava", prijave: data.prijave, smene: data.smene }} /> : undefined}
     >
       {error !== null ? (
         <PageError message={error} />

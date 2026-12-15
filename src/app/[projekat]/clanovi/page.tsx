@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { ClanoviTable } from "@/components/clanovi/clanovi-table";
 import { PageError, PanelPage } from "@/components/panel-page";
 import type { Clan } from "@/lib/aktivnosti";
@@ -26,6 +27,7 @@ export default async function ClanoviPage({ params }: PageProps<"/[projekat]/cla
       current="clanovi"
       title="Članovi"
       description="Tim logistike i pomoćna logistika. Mejl povezuje člana sa njegovim FONIS nalogom (filter „Moje“)."
+      actions={!loadError ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "clanovi", clanovi }} /> : undefined}
     >
       {loadError ? <PageError message={loadError} /> : <ClanoviTable projekat={projekat} clanovi={clanovi} canEdit={canWork(role)} />}
     </PanelPage>

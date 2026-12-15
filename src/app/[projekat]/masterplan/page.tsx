@@ -1,3 +1,4 @@
+import { ExcelBar } from "@/components/excel/excel-bar";
 import { MasterplanBoard } from "@/components/masterplan/masterplan-board";
 import { PageError, PanelPage } from "@/components/panel-page";
 import { requireProjekat } from "@/lib/auth/dal";
@@ -22,6 +23,7 @@ export default async function MasterplanPage({ params }: PageProps<"/[projekat]/
       current="masterplan"
       title="Masterplan"
       description="Redosled aktivnosti po satima: ko je zadužen i koliko ljudi treba. Pokrivenost se računa iz smena."
+      actions={data ? <ExcelBar projekat={projekat} canEdit={canWork(role)} data={{ modul: "masterplan", koraci: data.koraci, sale: data.sale }} /> : undefined}
     >
       {error !== null ? <PageError message={error} /> : <MasterplanBoard projekat={projekat} canEdit={canWork(role)} {...data} />}
     </PanelPage>
