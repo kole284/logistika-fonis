@@ -120,7 +120,7 @@ async function procitaj(file: File): Promise<Sheet[]> {
     });
 }
 
-async function preuzmi(naziv: string, list: Tabela[]) {
+export async function preuzmi(naziv: string, list: Tabela[]) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = "FONIS Logistika";

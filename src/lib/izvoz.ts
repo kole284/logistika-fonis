@@ -168,3 +168,27 @@ export function izvozPaketi(list: Paket[], clanovi: Ime[], proizvodi: Pick<Proiz
     }),
   };
 }
+
+/** Responses of a Google form: one row per response, one column per question. */
+export function izvozOdgovori(d: {
+  naslov: string;
+  pitanja: { id: string; title: string }[];
+  odgovori: { submitted: string; email: string | null; answers: Record<string, string> }[];
+}): Tabela {
+  const saMejlom = d.odgovori.some((o) => o.email);
+  return {
+    naziv: d.naslov.replace(/[\\/?*[\]:]/g, " ").trim() || "Odgovori",
+    kolone: [
+      { naslov: "Datum", sirina: 12 },
+      { naslov: "Vreme", sirina: 8 },
+      ...(saMejlom ? [{ naslov: "Mejl", sirina: 28 }] : []),
+      ...d.pitanja.map((p) => ({ naslov: p.title, sirina: Math.min(40, Math.max(14, p.title.length)) })),
+    ],
+    redovi: d.odgovori.map((o) => [
+      dan(o.submitted),
+      sat(o.submitted),
+      ...(saMejlom ? [o.email] : []),
+      ...d.pitanja.map((p) => o.answers[p.id] || null),
+    ]),
+  };
+}

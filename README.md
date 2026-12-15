@@ -28,6 +28,17 @@ npm run dev
 - Koordinatora (`lead`) projekta dodaje admin logistike ili super admin platforme (`insert into "public-logistika".uloga (email, role, projekat)`). Posle toga koordinator sam dodaje članove svog projekta.
 - Spratovi po zgradi, kao na tablama u holu. Nova zgrada: P2 (-2), P1 (-1), prizemlje (0), 1–4. sprat. Stara zgrada: nivo -1 (-1), prizemlje (0), nivo 1–3 (u bazi 11–13), 1–3. sprat.
 
+## Google forme
+
+Forme po projektu (modul **Forme**), isto kao u HR panelu. Popunjava ih bilo ko sa linkom.
+
+- **Ko pravi:** logistika projekta (član, koordinator, admin). Forma se pravi na Google nalogu prijavljene osobe (zato samo `@fonis.rs`), a pitanja se dodaju u Google Forms editoru, koji se otvara u posebnom prozoru.
+- **Odgovori** se čitaju uživo iz Google-a, u tabeli sa izvozom u `.xlsx`. Logistika projekta ih uvek vidi. Ostali ih vide samo ako im je forma podeljena u Google-u.
+- **Ko skida sa spiska:** onaj ko je formu napravio ili koordinator. Forma u Google-u ostaje.
+- U bazi je samo spisak: `"public-logistika".forma` (migracija `008`). Upis na spisak ide samo kroz Edge funkciju [`logistika-forms`](supabase/functions/logistika-forms/index.ts) (servisni ključ). Prava proverava baza, jer funkcija čita kao prijavljeni korisnik (RLS, `can_work`).
+- HR-ova funkcija `forms` i tabela `public.form` se ne diraju. `logistika-forms` koristi isti tajni ključ `GOOGLE_SERVICE_ACCOUNT_JSON` i iste delegacije u Google Admin-u (`forms.body`, `forms.responses.readonly`), koje HR već koristi, pa nema novog podešavanja u Google-u.
+- Deploy: `supabase functions deploy logistika-forms` (JWT provera ostaje uključena).
+
 ## Primenjene migracije (Supabase projekat S2S)
 
 | Migracija | Datum | Rezultat |

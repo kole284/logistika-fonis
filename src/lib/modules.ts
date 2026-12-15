@@ -4,6 +4,7 @@ import {
   CalendarClockIcon,
   ClipboardListIcon,
   DoorOpenIcon,
+  FileTextIcon,
   HandHelpingIcon,
   ListChecksIcon,
   PackageIcon,
@@ -35,5 +36,6 @@ export const modules: PanelModule[] = [
   { slug: "prijava", name: "Pomoćna logistika", description: "Prijava FONIS-ovaca za smene na danima projekta.", icon: HandHelpingIcon, phase: 2, ready: true },
   { slug: "oprema", name: "Oprema", description: "Produžni kablovi i kuvala: ko donosi, gde su, vraćeni.", icon: PlugIcon, phase: 2, ready: true },
   { slug: "paketi", name: "Paketi", description: "Prijem paketa od partnera, sa CR-om.", icon: PackageIcon, phase: 2, ready: true },
+  { slug: "forme", name: "Forme", description: "Google forme projekta i odgovori uživo, kao u HR panelu.", icon: FileTextIcon, phase: 2, ready: true },
   { slug: "dan", name: "Dan-D", description: "Na dan projekta: šta je sada, ko je dežuran i šta fali.", icon: SirenIcon, phase: 2, ready: true },
 ];
