@@ -27,7 +27,7 @@ export default async function DanPage({ params }: PageProps<"/[projekat]/dan">) 
   const myClanId = data?.clanovi.find((c) => c.email?.toLowerCase() === email)?.id ?? null;
 
   return (
-    <PanelPage access={access} projekat={projekat} role={role} current="dan" title="Dan-D" description="Šta je sada, ko je na dužnosti i šta fali. Za telefon, na dan projekta.">
+    <PanelPage access={access} projekat={projekat} role={role} current="dan" compact title="Dan-D" description="Šta je sada, ko je na dužnosti i šta fali. Za telefon, na dan projekta.">
       {error !== null ? <PageError message={error} /> : <DanBoard myClanId={myClanId} {...data} />}
     </PanelPage>
   );

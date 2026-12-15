@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangleIcon, CrownIcon, PhoneIcon } from "lucide-react";
+import { AlertTriangleIcon, CrownIcon, PhoneIcon, WifiOffIcon } from "lucide-react";
 import { useNow } from "@/components/form-kit";
 import { dayLabel, isoToBelgrade, type AgendaStavka } from "@/lib/agenda";
 import { todayInBelgrade, type Clan } from "@/lib/aktivnosti";
@@ -27,7 +27,11 @@ function Card({ title, children, accent }: { title: string; children: ReactNode;
 function Tel({ broj }: { broj: string | null }) {
   if (!broj) return null;
   return (
-    <a href={`tel:${broj.replace(/[\s/-]/g, "")}`} className="inline-flex items-center gap-1 text-sm text-fonis-accent hover:underline">
+    <a
+      href={`tel:${broj.replace(/[\s/-]/g, "")}`}
+      aria-label={`Pozovi ${broj}`}
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-fonis-accent/50 px-3 text-sm text-fonis-accent tabular-nums active:bg-fonis-accent/20 sm:min-h-0 sm:border-0 sm:px-0 sm:hover:underline"
+    >
       <PhoneIcon className="size-3.5" /> {broj}
     </a>
   );
@@ -61,11 +65,35 @@ export function DanBoard({
   const router = useRouter();
   const now = useNow(30_000);
 
+  const [online, setOnline] = useState(true);
+  const [osvezeno, setOsvezeno] = useState<Date | null>(null);
+
   useEffect(() => {
-    const id = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, REFRESH_MS);
-    return () => clearInterval(id);
+    const refresh = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      router.refresh();
+      setOsvezeno(new Date());
+    };
+    const mreza = () => {
+      setOnline(navigator.onLine);
+      if (navigator.onLine) refresh();
+    };
+    const first = setTimeout(() => {
+      setOnline(navigator.onLine);
+      setOsvezeno(new Date());
+    }, 0);
+    const id = setInterval(refresh, REFRESH_MS);
+    // A phone that was locked or offline shows old data: reload as soon as it is back.
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", mreza);
+    window.addEventListener("offline", mreza);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", mreza);
+      window.removeEventListener("offline", mreza);
+    };
   }, [router]);
 
   if (!now) return <p className="text-sm text-muted-foreground">Učitavam…</p>;
@@ -110,10 +138,19 @@ export function DanBoard({
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <p className="flex items-baseline justify-between text-sm text-muted-foreground">
-        <span>{dayLabel(danas)}</span>
-        <span className="text-2xl font-semibold text-white tabular-nums">{isoToBelgrade(now.toISOString()).time}</span>
-      </p>
+      <div className="-mx-4 flex items-center justify-between gap-3 bg-fonis-ink/95 px-4 py-2 backdrop-blur-sm max-sm:sticky max-sm:top-16 max-sm:z-[5] sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
+        <div className="min-w-0 text-sm leading-tight">
+          <p className="font-medium text-white">Dan-D · {dayLabel(danas)}</p>
+          {online ? (
+            <p className="text-xs text-muted-foreground">osveženo {osvezeno ? isoToBelgrade(osvezeno.toISOString()).time : "…"}</p>
+          ) : (
+            <p role="status" className="flex items-center gap-1 text-xs text-amber-300">
+              <WifiOffIcon className="size-3.5" /> bez interneta, podaci od {osvezeno ? isoToBelgrade(osvezeno.toISOString()).time : "ranije"}
+            </p>
+          )}
+        </div>
+        <span className="text-3xl font-semibold text-white tabular-nums">{isoToBelgrade(now.toISOString()).time}</span>
+      </div>
 
       {myClanId && (
         <Card title="Moja smena" accent={moje.length > 0 && Date.parse(moje[0].pocetak) <= t}>
@@ -158,7 +195,7 @@ export function DanBoard({
                   )}
                   <ul className="grid gap-1 sm:grid-cols-2">
                     {s.clanovi.map((id) => (
-                      <li key={id} className="flex flex-wrap items-center gap-x-2 text-sm">
+                      <li key={id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm sm:justify-start">
                         {clan.get(id)?.ime ?? "?"} <Tel broj={clan.get(id)?.telefon ?? null} />
                       </li>
                     ))}
@@ -217,7 +254,7 @@ export function DanBoard({
           </ul>
         </Card>
       )}
-      <p className="text-center text-xs text-muted-foreground">Strana se sama osvežava svakog minuta.</p>
+      <p className="pb-4 text-center text-xs text-muted-foreground">Osvežava se svakog minuta i čim otključaš telefon.</p>
     </div>
   );
 }
